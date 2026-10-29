@@ -19,8 +19,21 @@ class MutuProduksiService
             $selectedDate = $availableDates[0] ?? null;
         }
 
-        $carbon = $selectedDate ? Carbon::parse($selectedDate) : null;
-        $daysInMonth = $carbon ? (int)$carbon->daysInMonth : 30;
+        if (!$selectedDate) {
+            return [
+                'availableDates' => $availableDates,
+                'selectedDate' => null,
+                'periodTitle' => '-',
+                'monthTitle' => '-',
+                'summaryRecord' => null,
+                'summaryCards' => [],
+                'dailyRecords' => collect(),
+                'chartData' => ['cpo' => [], 'kernel' => []],
+            ];
+        }
+
+        $carbon = Carbon::parse($selectedDate);
+        $daysInMonth = (int)$carbon->daysInMonth;
 
         // Ambil data dari tabel mutu_produksis
         $records = MutuProduksi::where('tanggal_laporan', $selectedDate)

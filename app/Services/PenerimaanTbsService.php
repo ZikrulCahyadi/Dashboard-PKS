@@ -21,7 +21,49 @@ class PenerimaanTbsService
             $selectedDate = $availableDates[0] ?? null;
         }
 
-        $carbon = $selectedDate ? Carbon::parse($selectedDate) : null;
+        if (!$selectedDate) {
+            return [
+                'availableDates' => $availableDates,
+                'selectedDate' => null,
+                'periodTitle' => '-',
+                'monthTitle' => '-',
+                'rekapBulan' => null,
+                'rekapAsals' => collect(),
+                'suppliers' => [],
+                'tabelHarian' => [],
+                'summary' => [
+                    'total_ton' => 0,
+                    'total_kg' => 0,
+                    'inti_ton' => 0,
+                    'inti_pct' => 0,
+                    'plasma_ton' => 0,
+                    'plasma_pct' => 0,
+                    'luar_ton' => 0,
+                    'luar_pct' => 0,
+                ],
+                'chartBar' => [
+                    'labels' => [],
+                    'inti' => [],
+                    'plasma' => [],
+                    'luar' => [],
+                ],
+                'chartDonut' => [
+                    'labels' => [],
+                    'values' => [],
+                    'colors' => [],
+                ],
+                'lphCheck' => [
+                    'lph_kg' => null,
+                    'lph_ton' => null,
+                    'tbs_kg' => 0,
+                    'tbs_ton' => 0,
+                    'selisih_kg' => 0,
+                    'is_cocok' => true,
+                ],
+            ];
+        }
+
+        $carbon = Carbon::parse($selectedDate);
 
         // 1. Rekap Bulan (Summary Bulanan & Cek Silang LPH)
         $rekapBulan = PenerimaanTbsRekapBulan::where('tanggal_laporan', $selectedDate)->first();
@@ -80,7 +122,7 @@ class PenerimaanTbsService
             }
 
             // Simpan baris tabel jika hari memiliki data atau hari <= tanggal terpilih
-            if ($hasData || $d <= (int)$carbon->format('j')) {
+            if ($hasData || $d <= (int)($carbon ? $carbon->format('j') : 0)) {
                 $tabelHarian[] = [
                     'hari' => $d,
                     'has_data' => $hasData,
