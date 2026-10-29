@@ -112,7 +112,14 @@ class MillKpiService
         
         $bulanNama = [1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'];
         
-        $formatBulanan = function($kode) use ($trens, $bulanNama, $tanggal, $result) {
+        // Ambil data anggaran resmi per bulan dari AnggaranBulanan jika ada
+        $anggaranPerBulan = \App\Models\AnggaranBulanan::where('tahun', $tahun)
+            ->selectRaw('bulan, sum(tbs_kg)/1000 as tbs_ton, (sum(cpo_kg)/nullif(sum(tbs_kg),0))*100 as oer, (sum(pk_kg)/nullif(sum(tbs_kg),0))*100 as ker')
+            ->groupBy('bulan')
+            ->get()
+            ->keyBy('bulan');
+
+        $formatBulanan = function($kode) use ($trens, $bulanNama, $tanggal, $result, $anggaranPerBulan) {
             $filtered = $trens->where('kode', $kode)->where('jenis', 'bulanan')->filter(function($t) {
                 return $t->periode !== 12 && $t->periode !== '12';
             });
@@ -132,10 +139,34 @@ class MillKpiService
                     $p = $mapBulan[strtoupper($p)];
                 }
                 
+                $ang = $t->anggaran ? (float)$t->anggaran : null;
+                $bulanNum = null;
+                if (is_numeric($t->periode) && (int)$t->periode >= 1 && (int)$t->periode <= 12) {
+                    $bulanNum = (int)$t->periode;
+                } elseif (isset($mapBulan[strtoupper((string)$t->periode)])) {
+                    $mMapRev = ['JAN'=>1,'FEB'=>2,'MAR'=>3,'APR'=>4,'MAY'=>5,'JUN'=>6,'JUL'=>7,'AUG'=>8,'SEP'=>9,'OCT'=>10,'NOV'=>11,'DEC'=>12];
+                    $bulanNum = $mMapRev[strtoupper((string)$t->periode)] ?? null;
+                }
+                if ($ang === null && $bulanNum && $anggaranPerBulan->has($bulanNum)) {
+                    if ($kode === 'tbs_proses') {
+                        $ang = round($anggaranPerBulan[$bulanNum]->tbs_ton);
+                    } elseif ($kode === 'oer') {
+                        $ang = round($anggaranPerBulan[$bulanNum]->oer, 2);
+                    } elseif ($kode === 'ker') {
+                        $ang = round($anggaranPerBulan[$bulanNum]->ker, 2);
+                    }
+                }
+                if ($kode === 'kapasitas' && ($ang === null || $ang == 0)) {
+                    $ang = 90;
+                }
+                if ($ang === null && in_array($kode, ['alb', 'oil_losses', 'kernel_losses']) && isset($result[$kode]['anggaran'])) {
+                    $ang = (float)$result[$kode]['anggaran'];
+                }
+
                 $res[] = [
                     'periode' => $p,
-                    'nilai' => $t->nilai,
-                    'anggaran' => $t->anggaran
+                    'nilai' => $t->nilai !== null ? (float)$t->nilai : null,
+                    'anggaran' => $ang
                 ];
             }
 
@@ -158,6 +189,9 @@ class MillKpiService
             'ker_bulanan' => $formatBulanan('ker'),
             'kapasitas_bulanan' => $formatBulanan('kapasitas'),
             'uf_bulanan' => $formatBulanan('uf_commercial'),
+            'alb_bulanan' => $formatBulanan('alb'),
+            'oil_losses_bulanan' => $formatBulanan('oil_losses'),
+            'kernel_losses_bulanan' => $formatBulanan('kernel_losses'),
         ];
 
         return [

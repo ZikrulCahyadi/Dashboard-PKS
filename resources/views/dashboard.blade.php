@@ -73,7 +73,13 @@
                     <div style="position:relative;z-index:1;">
                         <p style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(167,243,208,0.9);margin-bottom:4px;">Periode Laporan</p>
                         <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight">{{ $data['title'] }}</h2>
-                        <p class="text-xs mt-1" style="color:rgba(255,255,255,0.85);font-weight:500;">PKS Limpah Sejahtera &mdash; Dashboard KPI Real-time</p>
+                        <div class="flex items-center flex-wrap gap-2 mt-1">
+                            <p class="text-xs" style="color:rgba(255,255,255,0.85);font-weight:500;">PKS Limpah Sejahtera &mdash; Dashboard KPI Real-time</p>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-[11px] font-semibold border border-emerald-400/30">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span>Sinkron Otomatis</span>
+                            </span>
+                        </div>
                     </div>
 
                     {{-- Right: Tanggal Selector Dropdown --}}
@@ -468,6 +474,75 @@
                         </div>
                     </div>
                 @endforeach
+                </div>
+            </div>
+
+            <!-- Section Label: Grafik Tren Performa -->
+            <div class="flex justify-between items-end pt-3">
+                <div class="section-label">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Tren Performa Bulanan Pabrik</span>
+                </div>
+                <button type="button" @click.stop="copyElement('kartu-grafik-kpi', 'Grafik Tersalin', $event)" data-no-capture="true" class="btn-micro text-xs font-bold text-[#12544F] bg-green-50 hover:bg-green-100 border border-green-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1 focus:outline-none shadow-xs cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    Salin Grafik
+                </button>
+            </div>
+
+            <!-- Kartu Grafik KPI Interaktif (Executive Trend View) -->
+            <div id="kartu-grafik-kpi" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-100/80 space-y-4" x-data="dashboardChartComponent()">
+                <!-- Header Card: Title + Tab Pills -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-gray-100">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#12544F]"></span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-gray-900 tracking-tight" x-text="currentMeta.fullLabel">
+                                Tren Bulanan TBS Olah vs Target
+                            </h3>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-0.5">Batang hijau Realisasi per bulan vs Garis putus-putus oranye Target Anggaran 2026</p>
+                    </div>
+
+                    <!-- Filter Pill Switcher -->
+                    <div class="flex items-center flex-wrap gap-1 p-1 bg-gray-50/90 rounded-xl border border-gray-200" data-no-capture="true">
+                        <template x-for="item in tabList" :key="item.key">
+                            <button type="button" @click="setIndicator(item.key)"
+                                    :class="activeKey === item.key ? 'bg-[#12544F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-white/80'"
+                                    class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer">
+                                <span x-text="item.icon"></span>
+                                <span x-text="item.label"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- 3 Mini Stats Badges -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                    <div class="px-4 py-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-100/90 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Rata-rata Realisasi</span>
+                            <div class="text-lg sm:text-xl font-black text-[#12544F] tabular-nums mt-0.5" x-text="stats.avg">--</div>
+                        </div>
+                        <span class="text-xs font-semibold text-emerald-700" x-text="currentMeta.satuan"></span>
+                    </div>
+                    <div class="px-4 py-2.5 rounded-2xl bg-teal-50/70 border border-teal-100/90 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-800">Puncak Realisasi</span>
+                            <div class="text-lg sm:text-xl font-black text-teal-900 tabular-nums mt-0.5" x-text="stats.max">--</div>
+                        </div>
+                        <span class="text-xs font-semibold text-teal-700" x-text="stats.maxPeriode ? 'Bulan ' + stats.maxPeriode : currentMeta.satuan"></span>
+                    </div>
+                    <div class="px-4 py-2.5 rounded-2xl bg-amber-50/70 border border-amber-100/90 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Target Anggaran</span>
+                            <div class="text-lg sm:text-xl font-black text-amber-900 tabular-nums mt-0.5" x-text="stats.target">--</div>
+                        </div>
+                        <span class="text-xs font-semibold text-amber-700" x-text="currentMeta.satuan"></span>
+                    </div>
+                </div>
+
+                <!-- Canvas Chart -->
+                <div class="relative w-full h-[290px] sm:h-[330px] pt-1">
+                    <canvas id="dashboardTrendChart" class="w-full h-full block"></canvas>
                 </div>
             </div>
 
@@ -1061,4 +1136,201 @@
     <div id="copy-toast" class="fixed bottom-6 right-6 font-medium px-5 py-3 rounded-lg shadow-xl z-50">
         Tersalin
     </div>
+
+    <script>
+        const rawCharts = @json($data['charts'] ?? []);
+        const currentYear = {{ \Carbon\Carbon::parse($selectedDate ?? now())->year }};
+
+        const indicatorMeta = {
+            'tbs_proses': { label: 'TBS Olah', fullLabel: 'Tren Bulanan TBS Olah (Ton) vs Target', icon: '🌿', satuan: 'Ton', key: 'tbs_bulanan', dec: 0 },
+            'oer': { label: 'OER', fullLabel: 'Tren Bulanan OER (Rendemen Minyak) vs Target', icon: '🛢️', satuan: '%', key: 'oer_bulanan', dec: 2 },
+            'ker': { label: 'KER', fullLabel: 'Tren Bulanan KER (Rendemen Kernel) vs Target', icon: '🌰', satuan: '%', key: 'ker_bulanan', dec: 2 },
+            'kapasitas': { label: 'Kapasitas', fullLabel: 'Tren Bulanan Kapasitas Olah vs Standar 90 TPH', icon: '⚙️', satuan: 'Ton/Jam', key: 'kapasitas_bulanan', dec: 2 },
+            'uf_commercial': { label: 'UF Commercial', fullLabel: 'Tren Bulanan UF Commercial vs Target', icon: '⚡', satuan: '%', key: 'uf_bulanan', dec: 2 },
+            'alb': { label: 'ALB', fullLabel: 'Tren Bulanan Kadar ALB vs Standar', icon: '🧪', satuan: '%', key: 'alb_bulanan', dec: 2 },
+            'oil_losses': { label: 'Oil Losses', fullLabel: 'Tren Bulanan Oil Losses vs Target Standar', icon: '💧', satuan: '%', key: 'oil_losses_bulanan', dec: 3 }
+        };
+
+        window.dashboardChartComponent = function() {
+            return {
+                activeKey: 'tbs_proses',
+                chartInstance: null,
+                tabList: Object.keys(indicatorMeta).map(k => ({ key: k, label: indicatorMeta[k].label, icon: indicatorMeta[k].icon })),
+                get currentMeta() {
+                    return indicatorMeta[this.activeKey] || indicatorMeta['tbs_proses'];
+                },
+                get stats() {
+                    const meta = this.currentMeta;
+                    const items = (rawCharts && rawCharts[meta.key]) ? rawCharts[meta.key] : [];
+                    const validVals = items.map(x => parseFloat(x.nilai)).filter(v => !isNaN(v) && v > 0);
+                    
+                    if (validVals.length === 0) {
+                        return { avg: '-', max: '-', maxPeriode: '', target: '-' };
+                    }
+
+                    const sum = validVals.reduce((a, b) => a + b, 0);
+                    const avg = sum / validVals.length;
+                    const maxVal = Math.max(...validVals);
+                    const maxItem = items.find(x => parseFloat(x.nilai) === maxVal);
+
+                    // Last known target
+                    const validTargets = items.map(x => parseFloat(x.anggaran)).filter(v => !isNaN(v) && v > 0);
+                    const lastTarget = validTargets.length > 0 ? validTargets[validTargets.length - 1] : null;
+
+                    const fmt = (v) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: meta.dec, minimumFractionDigits: meta.dec }).format(v);
+
+                    return {
+                        avg: fmt(avg),
+                        max: fmt(maxVal),
+                        maxPeriode: maxItem ? maxItem.periode : '',
+                        target: lastTarget !== null ? fmt(lastTarget) : '-'
+                    };
+                },
+                init() {
+                    this.$nextTick(() => {
+                        this.renderChart();
+                    });
+                },
+                setIndicator(key) {
+                    this.activeKey = key;
+                    this.$nextTick(() => {
+                        this.renderChart();
+                    });
+                },
+                renderChart() {
+                    const canvas = document.getElementById('dashboardTrendChart');
+                    if (!canvas) return;
+
+                    const meta = this.currentMeta;
+                    const items = (rawCharts && rawCharts[meta.key]) ? rawCharts[meta.key] : [];
+                    const labels = items.map(x => x.periode);
+                    const values = items.map(x => (x.nilai !== null && x.nilai !== '') ? parseFloat(x.nilai) : null);
+                    const targets = items.map(x => (x.anggaran !== null && x.anggaran !== '') ? parseFloat(x.anggaran) : null);
+
+                    if (this.chartInstance) {
+                        this.chartInstance.destroy();
+                        this.chartInstance = null;
+                    }
+
+                    const ctx = canvas.getContext('2d');
+
+                    // Gradient for Realisasi bars
+                    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+                    gradient.addColorStop(0, '#12544F');
+                    gradient.addColorStop(1, '#1e7a73');
+
+                    const datasets = [
+                        {
+                            label: 'Realisasi',
+                            data: values,
+                            backgroundColor: gradient,
+                            hoverBackgroundColor: '#0d3e3a',
+                            borderRadius: 6,
+                            barPercentage: 0.65,
+                            categoryPercentage: 0.75,
+                            type: 'bar',
+                            order: 2
+                        }
+                    ];
+
+                    const hasTarget = targets.some(t => t !== null && t > 0);
+                    if (hasTarget) {
+                        datasets.push({
+                            label: 'Target Anggaran',
+                            data: targets,
+                            borderColor: '#D97706',
+                            backgroundColor: '#D97706',
+                            borderWidth: 2.5,
+                            borderDash: [6, 4],
+                            tension: 0.2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#D97706',
+                            pointBorderWidth: 2,
+                            type: 'line',
+                            fill: false,
+                            order: 1
+                        });
+                    }
+
+                    this.chartInstance = new Chart(canvas, {
+                        data: {
+                            labels: labels,
+                            datasets: datasets
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            animation: { duration: 500 },
+                            interaction: {
+                                mode: 'index',
+                                intersect: false
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: false,
+                                    grid: { color: 'rgba(226, 232, 240, 0.6)' },
+                                    title: {
+                                        display: true,
+                                        text: meta.satuan,
+                                        color: '#64748b',
+                                        font: { size: 11, weight: 'bold' }
+                                    },
+                                    ticks: {
+                                        color: '#64748b',
+                                        font: { size: 11 },
+                                        callback: function(val) {
+                                            return new Intl.NumberFormat('id-ID', { maximumFractionDigits: meta.dec }).format(val);
+                                        }
+                                    }
+                                },
+                                x: {
+                                    grid: { display: false },
+                                    ticks: {
+                                        color: '#334155',
+                                        font: { size: 11, weight: 'bold' }
+                                    }
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                    align: 'end',
+                                    labels: {
+                                        boxWidth: 12,
+                                        font: { size: 11, weight: 'bold' },
+                                        color: '#334155'
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: '#0f172a',
+                                    titleColor: '#ffffff',
+                                    titleFont: { size: 12, weight: 'bold' },
+                                    bodyColor: '#f1f5f9',
+                                    bodyFont: { size: 11 },
+                                    borderColor: '#334155',
+                                    borderWidth: 1,
+                                    padding: 10,
+                                    cornerRadius: 8,
+                                    callbacks: {
+                                        title: function(items) {
+                                            return 'Periode: ' + (items[0]?.label || '');
+                                        },
+                                        label: function(ctx) {
+                                            const v = ctx.parsed.y;
+                                            if (v === null || isNaN(v)) return ' ' + ctx.dataset.label + ': -';
+                                            const formatted = new Intl.NumberFormat('id-ID', { maximumFractionDigits: meta.dec, minimumFractionDigits: meta.dec }).format(v);
+                                            return ' ' + ctx.dataset.label + ': ' + formatted + ' ' + meta.satuan;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            };
+        };
+    </script>
+
 </x-app-layout>
