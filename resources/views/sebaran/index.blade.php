@@ -72,28 +72,6 @@
             $yoyGrowth = ($selectedKey !== 'solar' && $avg2026 !== null && $avg2025 !== null && $avg2025 > 0) ? ((($avg2026 - $avg2025) / $avg2025) * 100) : null;
         @endphp
 
-        @if($selectedKey === 'solar')
-        <!-- Alert Catatan Khusus Pemakaian Solar (Solusi 1 Aktif) -->
-        <div class="bg-emerald-50/90 border border-emerald-200/90 rounded-xl p-4 flex items-start gap-3 text-emerald-950 shadow-2xs">
-            <div class="p-1.5 bg-emerald-100 rounded-lg text-emerald-800 shrink-0 mt-0.5">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-            </div>
-            <div class="text-xs space-y-1">
-                <div class="flex items-center gap-2">
-                    <span class="font-bold text-emerald-950 text-sm">Mode Fokus Realisasi 2026 Aktif</span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-200 text-emerald-900">Solusi Proporsional</span>
-                </div>
-                <p class="leading-relaxed text-emerald-900">
-                    Grafik otomatis difokuskan pada <strong>Realisasi 2026 (Liter)</strong> agar skala visual batang proporsional dan tidak terdistorsi oleh data historis 2023–2025 (yang di file Excel aslinya masih tercatat dalam HM Genset).
-                </p>
-                <p class="leading-relaxed text-emerald-800">
-                    Data historis lengkap tetap dapat Anda lihat pada tabel di bawah, atau tekan tombol <span class="font-semibold text-gray-800 bg-white px-1.5 py-0.5 rounded border border-emerald-300">Semua Tahun</span> di atas grafik jika ingin menampilkan semua batang.
-                </p>
-            </div>
-        </div>
-        @endif
 
         <!-- Ringkasan Kinerja Utama 2026 vs Target & YoY -->
         @if($avg2026 !== null || $avgAng !== null)
