@@ -70,9 +70,15 @@ class PengirimanController extends Controller
             // Total LPH baris 257 = 1.339.150 kg.
             $boilerKg = 0;
             if ($pKey === 'CANGKANG' && $meta['lph_kg'] > 0) {
-                $boilerKg = max(0, $meta['lph_kg'] - $totalKg);
-                $selisihKg = abs($totalKg + $boilerKg - $meta['lph_kg']);
-                $isCocok = $selisihKg < 1.0;
+                if ($totalKg <= $meta['lph_kg']) {
+                    $boilerKg = $meta['lph_kg'] - $totalKg;
+                    $selisihKg = 0.0;
+                    $isCocok = true;
+                } else {
+                    $boilerKg = 0.0;
+                    $selisihKg = $totalKg - $meta['lph_kg'];
+                    $isCocok = false;
+                }
             } else {
                 $selisihKg = abs($totalKg - $meta['lph_kg']);
                 $isCocok = $selisihKg < 1.0;

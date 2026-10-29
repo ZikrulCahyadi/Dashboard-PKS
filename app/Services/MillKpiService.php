@@ -57,7 +57,7 @@ class MillKpiService
                 if (in_array($key, ['tbs_proses', 'kapasitas', 'uf_commercial', 'oer', 'ker'])) {
                     $ach = ($real / $ang) * 100;
                 } else {
-                    $ach = ($real > 0) ? ($ang / $real) * 100 : 100;
+                    $ach = ($real > 0) ? ($ang / $real) * 100 : null;
                 }
                 $ach = round($ach, 2);
             }
@@ -230,7 +230,7 @@ class MillKpiService
                     'realisasi' => $kartuLangsung ? (float)$kartuLangsung->rp_kg_real : (float)$stasiunItems->sum('realisasi'),
                     'anggaran' => $kartuLangsung ? (float)$kartuLangsung->rp_kg_ang : (float)$stasiunItems->sum('anggaran'),
                     'selisih' => $kartuLangsung ? (float)$kartuLangsung->selisih : (float)($stasiunItems->sum('realisasi') - $stasiunItems->sum('anggaran')),
-                    'achievement' => $kartuLangsung ? (float)$kartuLangsung->achievement : 112.15,
+                    'achievement' => ($kartuLangsung && $kartuLangsung->achievement !== null) ? (float)$kartuLangsung->achievement : null,
                     'realisasi_rp' => $kartuLangsung ? $kartuLangsung->realisasi : $stasiunItems->sum('realisasi_rp'),
                     'anggaran_rp' => $kartuLangsung ? $kartuLangsung->anggaran : $stasiunItems->sum('anggaran_rp'),
                     'selisih_rp' => $kartuLangsung ? ($kartuLangsung->realisasi - $kartuLangsung->anggaran) : null,
@@ -242,7 +242,7 @@ class MillKpiService
                     'realisasi' => $kartuLangsung ? (float)$kartuLangsung->rp_kg_real : (float)$jenisBiayaItems->sum('realisasi'),
                     'anggaran' => $kartuLangsung ? (float)$kartuLangsung->rp_kg_ang : (float)$jenisBiayaItems->sum('anggaran'),
                     'selisih' => $kartuLangsung ? (float)$kartuLangsung->selisih : (float)($jenisBiayaItems->sum('realisasi') - $jenisBiayaItems->sum('anggaran')),
-                    'achievement' => $kartuLangsung ? (float)$kartuLangsung->achievement : 112.15,
+                    'achievement' => ($kartuLangsung && $kartuLangsung->achievement !== null) ? (float)$kartuLangsung->achievement : null,
                     'realisasi_rp' => $kartuLangsung ? $kartuLangsung->realisasi : $jenisBiayaItems->sum('realisasi_rp'),
                     'anggaran_rp' => $kartuLangsung ? $kartuLangsung->anggaran : $jenisBiayaItems->sum('anggaran_rp'),
                     'selisih_rp' => $kartuLangsung ? ($kartuLangsung->realisasi - $kartuLangsung->anggaran) : null,
@@ -371,7 +371,7 @@ class MillKpiService
                                 'label' => 'Utilisasi Kapasitas',
                                 'satuan' => '%',
                                 'realisasi' => $row266 && $row266->real_sd_bulan_ini !== null ? round((float)$row266->real_sd_bulan_ini, 2) : null,
-                                'anggaran' => 100.0,
+                                'anggaran' => ($row266 && $row266->ang_sd_bulan_ini !== null) ? round((float)$row266->ang_sd_bulan_ini, 2) : null,
                                 'keterangan' => 'Pemanfaatan kapasitas terpasang'
                             ],
                         ]);
