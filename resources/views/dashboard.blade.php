@@ -521,8 +521,8 @@
                 </div>
 
                 <!-- Canvas Chart Ringkas (Compact Height) -->
-                <div class="relative w-full h-[185px] sm:h-[210px]">
-                    <canvas id="dashboardTrendChart" class="w-full h-full block"></canvas>
+                <div style="position: relative; width: 100%; height: 210px; max-width: 100%; overflow: hidden;">
+                    <canvas id="dashboardTrendChart"></canvas>
                 </div>
             </div>
 
@@ -1168,7 +1168,9 @@
                 },
                 init() {
                     this.$nextTick(() => {
-                        this.renderChart();
+                        setTimeout(() => {
+                            this.renderChart();
+                        }, 80);
                     });
                 },
                 setIndicator(key) {
@@ -1179,7 +1181,13 @@
                 },
                 renderChart() {
                     const canvas = document.getElementById('dashboardTrendChart');
-                    if (!canvas) return;
+                    if (!canvas || typeof Chart === 'undefined') return;
+
+                    const existingChart = Chart.getChart ? Chart.getChart(canvas) : this.chartInstance;
+                    if (existingChart) {
+                        existingChart.destroy();
+                        this.chartInstance = null;
+                    }
 
                     const meta = this.currentMeta;
                     const items = (rawCharts && rawCharts[meta.key]) ? rawCharts[meta.key] : [];
@@ -1187,15 +1195,10 @@
                     const values = items.map(x => (x.nilai !== null && x.nilai !== '') ? parseFloat(x.nilai) : null);
                     const targets = items.map(x => (x.anggaran !== null && x.anggaran !== '') ? parseFloat(x.anggaran) : null);
 
-                    if (this.chartInstance) {
-                        this.chartInstance.destroy();
-                        this.chartInstance = null;
-                    }
-
                     const ctx = canvas.getContext('2d');
 
                     // Gradient for Realisasi bars
-                    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+                    const gradient = ctx.createLinearGradient(0, 0, 0, 200);
                     gradient.addColorStop(0, '#12544F');
                     gradient.addColorStop(1, '#1e7a73');
 
@@ -1205,9 +1208,10 @@
                             data: values,
                             backgroundColor: gradient,
                             hoverBackgroundColor: '#0d3e3a',
-                            borderRadius: 6,
-                            barPercentage: 0.65,
-                            categoryPercentage: 0.75,
+                            borderRadius: 4,
+                            barPercentage: 0.6,
+                            categoryPercentage: 0.7,
+                            maxBarThickness: 36,
                             type: 'bar',
                             order: 2
                         }
@@ -1220,11 +1224,11 @@
                             data: targets,
                             borderColor: '#D97706',
                             backgroundColor: '#D97706',
-                            borderWidth: 2.5,
-                            borderDash: [6, 4],
+                            borderWidth: 2,
+                            borderDash: [5, 4],
                             tension: 0.2,
-                            pointRadius: 4,
-                            pointHoverRadius: 6,
+                            pointRadius: 3.5,
+                            pointHoverRadius: 5,
                             pointBackgroundColor: '#ffffff',
                             pointBorderColor: '#D97706',
                             pointBorderWidth: 2,
@@ -1242,7 +1246,8 @@
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            animation: { duration: 500 },
+                            resizeDelay: 100,
+                            animation: { duration: 400 },
                             interaction: {
                                 mode: 'index',
                                 intersect: false
@@ -1255,11 +1260,11 @@
                                         display: true,
                                         text: meta.satuan,
                                         color: '#64748b',
-                                        font: { size: 11, weight: 'bold' }
+                                        font: { size: 10.5, weight: 'bold' }
                                     },
                                     ticks: {
                                         color: '#64748b',
-                                        font: { size: 11 },
+                                        font: { size: 10.5 },
                                         callback: function(val) {
                                             return new Intl.NumberFormat('id-ID', { maximumFractionDigits: meta.dec }).format(val);
                                         }
@@ -1269,7 +1274,7 @@
                                     grid: { display: false },
                                     ticks: {
                                         color: '#334155',
-                                        font: { size: 11, weight: 'bold' }
+                                        font: { size: 10.5, weight: 'bold' }
                                     }
                                 }
                             },
@@ -1278,21 +1283,21 @@
                                     position: 'top',
                                     align: 'end',
                                     labels: {
-                                        boxWidth: 12,
-                                        font: { size: 11, weight: 'bold' },
+                                        boxWidth: 10,
+                                        font: { size: 10.5, weight: 'bold' },
                                         color: '#334155'
                                     }
                                 },
                                 tooltip: {
                                     backgroundColor: '#0f172a',
                                     titleColor: '#ffffff',
-                                    titleFont: { size: 12, weight: 'bold' },
+                                    titleFont: { size: 11, weight: 'bold' },
                                     bodyColor: '#f1f5f9',
-                                    bodyFont: { size: 11 },
+                                    bodyFont: { size: 10.5 },
                                     borderColor: '#334155',
                                     borderWidth: 1,
-                                    padding: 10,
-                                    cornerRadius: 8,
+                                    padding: 8,
+                                    cornerRadius: 6,
                                     callbacks: {
                                         title: function(items) {
                                             return 'Periode: ' + (items[0]?.label || '');
@@ -1311,6 +1316,14 @@
                 }
             };
         };
+
+        if (window.Alpine) {
+            Alpine.data('dashboardChartComponent', window.dashboardChartComponent);
+        } else {
+            document.addEventListener('alpine:init', () => {
+                Alpine.data('dashboardChartComponent', window.dashboardChartComponent);
+            });
+        }
     </script>
 
 </x-app-layout>
