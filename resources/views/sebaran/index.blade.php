@@ -191,15 +191,15 @@
                 </div>
 
                 <div class="flex items-center flex-wrap gap-2">
-                    <!-- Preset Filter Buttons (2 Opsi: Semua Tahun & Fokus 2026 vs Target) -->
+                    <!-- Preset Filter Buttons (2 Opsi: Fokus 2026 vs Target & Semua Tahun) -->
                     <div class="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5 text-xs">
-                        <button type="button" id="btnPresetAll" onclick="setChartPreset('all')" 
-                            class="px-3 py-1.5 rounded-md transition {{ $selectedKey === 'solar' ? 'font-medium text-gray-600 hover:text-gray-900' : 'font-semibold text-white bg-[#12544F] shadow-xs' }}">
-                            Semua Tahun
-                        </button>
                         <button type="button" id="btnPresetCurrent" onclick="setChartPreset('current')" 
-                            class="px-3 py-1.5 rounded-md transition {{ $selectedKey === 'solar' ? 'font-semibold text-white bg-[#12544F] shadow-xs' : 'font-medium text-gray-600 hover:text-gray-900' }}">
+                            class="px-3 py-1.5 rounded-md transition font-semibold text-white bg-[#12544F] shadow-xs">
                             Fokus 2026 vs Target
+                        </button>
+                        <button type="button" id="btnPresetAll" onclick="setChartPreset('all')" 
+                            class="px-3 py-1.5 rounded-md transition font-medium text-gray-600 hover:text-gray-900">
+                            Semua Tahun
                         </button>
                     </div>
 
@@ -595,14 +595,8 @@
                     });
                 }
 
-                // Jika indikator solar, otomatis aktifkan preset 2026 agar skala grafik proporsional
-                if (@json($selectedKey) === 'solar') {
-                    window.setChartPreset('current');
-                } else {
-                    if (typeof window.updateLegendButtons === 'function') {
-                        window.updateLegendButtons();
-                    }
-                }
+                // Default: otomatis aktifkan preset Fokus 2026 vs Target terlebih dahulu
+                window.setChartPreset('current');
 
                 // Fungsi resize yang kuat dan responsif langsung saat layar diubah ukuran (setengah layar <-> layar penuh)
                 function triggerResponsiveResize() {
