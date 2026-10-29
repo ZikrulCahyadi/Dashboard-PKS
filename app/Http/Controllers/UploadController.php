@@ -66,19 +66,32 @@ class UploadController extends Controller
         $upload = LphUpload::findOrFail($id);
         $tanggal = $upload->tanggal;
 
+        \App\Models\LphIndikator::where('tanggal', $tanggal)->delete();
         \App\Models\LphRincian::where('upload_id', $upload->id)->delete();
         \App\Models\LphTren::where('tanggal', $tanggal)->delete();
         \App\Models\LphBaris::where('upload_id', $upload->id)->delete();
+        \App\Models\Pengiriman::where('upload_id', $upload->id)->delete();
         \App\Models\MutuProduksi::where('tanggal_laporan', $tanggal)->delete();
         \App\Models\PenerimaanTbsHarian::where('tanggal_laporan', $tanggal)->delete();
         \App\Models\PenerimaanTbsRekapAsal::where('tanggal_laporan', $tanggal)->delete();
         \App\Models\PenerimaanTbsRekapBulan::where('tanggal_laporan', $tanggal)->delete();
+        \App\Models\AnalisaRendemenBulanan::where('tanggal_laporan', $tanggal)->delete();
+        \App\Models\AnalisaRendemenHarian::where('tanggal_laporan', $tanggal)->delete();
 
         if ($upload->file_name) {
             \Illuminate\Support\Facades\Storage::delete('uploads/lph/' . $upload->file_name);
         }
 
         $upload->delete();
+
+        // Jika semua file LPH telah dihapus, bersihkan data turunan global
+        if (LphUpload::count() === 0) {
+            \App\Models\SebaranBulanan::truncate();
+            \App\Models\LphIndikator::truncate();
+            \App\Models\LphTren::truncate();
+            \App\Models\AnalisaRendemenBulanan::truncate();
+            \App\Models\AnalisaRendemenHarian::truncate();
+        }
 
         return back()->with('success', "Data upload LPH tanggal $tanggal berhasil dihapus.");
     }
@@ -89,12 +102,19 @@ class UploadController extends Controller
         $periode = "{$upload->bulan}/{$upload->tahun}";
 
         \App\Models\LaporanBiaya::where('tahun', $upload->tahun)->where('bulan', $upload->bulan)->delete();
+        \App\Models\BiayaBulanan::where('tahun', $upload->tahun)->where('bulan', $upload->bulan)->delete();
 
         if ($upload->file_name) {
             \Illuminate\Support\Facades\Storage::delete('uploads/mrp/' . $upload->file_name);
         }
 
         $upload->delete();
+
+        // Jika semua file MRP telah dihapus, bersihkan total tabel biaya
+        if (MrpUpload::count() === 0) {
+            \App\Models\BiayaBulanan::truncate();
+            \App\Models\LaporanBiaya::truncate();
+        }
 
         return back()->with('success', "Data upload MRP periode $periode berhasil dihapus.");
     }

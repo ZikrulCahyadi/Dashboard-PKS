@@ -28,9 +28,12 @@ class MillKpiService
         $lphs = LphIndikator::where('tanggal', $tanggal->format('Y-m-d'))->get()->keyBy('kode');
         $biaya = BiayaBulanan::where('tahun', $tahun)->where('bulan', $bulan)->first();
         
-        // Fallback: Jika tidak ada MRP persis di bulan ini, ambil saja data MRP terakhir yang pernah diupload
-        if (!$biaya) {
-            $biaya = BiayaBulanan::orderBy('updated_at', 'desc')->first();
+        // Fallback: Hanya jika ada file upload MRP yang pernah diupload ke sistem
+        if (!$biaya && \App\Models\MrpUpload::count() > 0) {
+            $latestMrp = \App\Models\MrpUpload::orderBy('tahun', 'desc')->orderBy('bulan', 'desc')->first();
+            if ($latestMrp) {
+                $biaya = BiayaBulanan::where('tahun', $latestMrp->tahun)->where('bulan', $latestMrp->bulan)->first();
+            }
         }
 
         $result = [];
@@ -159,8 +162,8 @@ class MillKpiService
             $targetTahun = $hasData ? $tanggal->year : null;
             $targetBulan = $hasData ? $tanggal->month : null;
 
-            if (!$hasData) {
-                $latest = \App\Models\LaporanBiaya::orderBy('updated_at', 'desc')->first();
+            if (!$hasData && \App\Models\MrpUpload::count() > 0) {
+                $latest = \App\Models\MrpUpload::orderBy('tahun', 'desc')->orderBy('bulan', 'desc')->first();
                 if ($latest) {
                     $targetTahun = $latest->tahun;
                     $targetBulan = $latest->bulan;
