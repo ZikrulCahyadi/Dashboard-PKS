@@ -19,7 +19,7 @@ class DashboardController extends Controller
     {
         $allUploads = LphUpload::orderBy('tanggal', 'desc')->get();
         $lastUpload = $allUploads->first();
-        $defaultDate = $lastUpload ? $lastUpload->tanggal : Carbon::now()->format('Y-m-d');
+        $defaultDate = $lastUpload ? $lastUpload->tanggal : null;
         
         $selectedDate = $request->input('tanggal', $defaultDate);
         
@@ -31,7 +31,7 @@ class DashboardController extends Controller
     public function detail(Request $request, $kode)
     {
         $lastUpload = LphUpload::orderBy('tanggal', 'desc')->first();
-        $defaultDate = $lastUpload ? $lastUpload->tanggal : Carbon::now()->format('Y-m-d');
+        $defaultDate = $lastUpload ? $lastUpload->tanggal : null;
         $selectedDate = $request->input('tanggal', $defaultDate);
         
         $data = $this->kpiService->getDetailData($kode, $selectedDate);

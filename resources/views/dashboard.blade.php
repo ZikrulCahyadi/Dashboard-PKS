@@ -508,7 +508,7 @@
                 </div>
 
                 @php
-                    $dayStr = explode(' ', $data['title'])[0] == 's.d.' ? explode(' ', $data['title'])[1] : explode(' ', $data['title'])[0];
+                    $dayStr = (!empty($data['has_data']) && $selectedDate) ? (explode(' ', $data['title'])[0] == 's.d.' ? (explode(' ', $data['title'])[1] ?? '') : (explode(' ', $data['title'])[0] ?? '')) : '';
                 @endphp
 
                 <!-- Table Card Container -->
@@ -519,8 +519,8 @@
                                 <tr>
                                     <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider">Uraian</th>
                                     <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider">Satuan</th>
-                                    <th class="px-6 py-4 text-center text-xs font-bold uppercase tracking-wider">Realisasi SD {{ $dayStr }}</th>
-                                    <th class="px-6 py-4 text-center text-xs font-bold uppercase tracking-wider">Anggaran SD {{ $dayStr }}</th>
+                                    <th class="px-6 py-4 text-center text-xs font-bold uppercase tracking-wider">Realisasi{{ $dayStr ? " SD " . $dayStr : "" }}</th>
+                                    <th class="px-6 py-4 text-center text-xs font-bold uppercase tracking-wider">Anggaran{{ $dayStr ? " SD " . $dayStr : "" }}</th>
                                     <th class="px-6 py-4 text-center text-xs font-bold uppercase tracking-wider">Achievement (%)</th>
                                 </tr>
                             </thead>

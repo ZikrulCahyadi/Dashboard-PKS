@@ -48,7 +48,11 @@
 
         @if($dataBulanan->isEmpty() && $dataHarian->isEmpty())
             <div class="bg-amber-50 border border-amber-200 p-6 rounded-xl text-center text-amber-800 text-sm">
-                Data Analisa Rendemen belum tersedia untuk tanggal <strong>{{ \Carbon\Carbon::parse($selectedDate)->translatedFormat('d F Y') }}</strong>. Silakan upload file LHP pada menu <a href="{{ route('upload.index') }}" class="font-bold underline text-[#12544F]">Upload Laporan</a>.
+                @if(empty($availableDates))
+                    Belum ada data Analisa Rendemen yang di-upload ke sistem. Silakan upload file LPH pada menu <a href="{{ route('upload.index') }}" class="font-bold underline text-[#12544F]">Upload Laporan</a>.
+                @else
+                    Data Analisa Rendemen belum tersedia untuk tanggal <strong>{{ \Carbon\Carbon::parse($selectedDate)->translatedFormat('d F Y') }}</strong>. Silakan upload file LPH pada menu <a href="{{ route('upload.index') }}" class="font-bold underline text-[#12544F]">Upload Laporan</a>.
+                @endif
             </div>
         @else
 

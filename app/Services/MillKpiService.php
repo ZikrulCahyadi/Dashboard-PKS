@@ -19,8 +19,34 @@ class MillKpiService
         'kernel_losses' => ['label' => 'Kernel Losses', 'satuan' => '%', 'type' => 'decimal_3'],
     ];
 
-    public function getDashboardData($tanggalStr)
+        public function getDashboardData($tanggalStr)
     {
+        if (!$tanggalStr) {
+            $result = [];
+            foreach ($this->indicators as $key => $meta) {
+                $result[$key] = [
+                    'label' => $meta['label'],
+                    'satuan' => $meta['satuan'],
+                    'realisasi' => null,
+                    'anggaran' => null,
+                    'achievement' => null
+                ];
+            }
+            return [
+                'title' => 'Belum Ada Data Laporan',
+                'has_data' => false,
+                'indicators' => $result,
+                'charts' => [
+                    'tbs_bulanan' => [],
+                    'tbs_harian'  => [],
+                    'oer_bulanan' => [],
+                    'ker_bulanan' => [],
+                    'kapasitas_bulanan' => [],
+                    'uf_bulanan' => [],
+                ]
+            ];
+        }
+
         $tanggal = Carbon::parse($tanggalStr);
         $tahun = $tanggal->year;
         $bulan = $tanggal->month;
@@ -136,6 +162,7 @@ class MillKpiService
 
         return [
             'title' => $title,
+            'has_data' => true,
             'indicators' => $result,
             'charts' => $chartData
         ];

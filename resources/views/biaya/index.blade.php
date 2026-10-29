@@ -31,7 +31,11 @@
 
         @if($kartuItems->isEmpty() && $stasiunItems->isEmpty() && $jenisBiayaItems->isEmpty())
             <div class="bg-amber-50 border border-amber-200 p-6 rounded-md text-center text-amber-800 text-sm">
-                Data Biaya MRP belum tersedia untuk periode <strong>{{ $bulanNames[$selectedBulan] ?? $selectedBulan }} {{ $selectedTahun }}</strong>. Silakan upload file MRP pada menu <a href="{{ route('upload.index') }}" class="font-bold underline text-[#12544F]">Upload Laporan</a>.
+                @if($availablePeriods->isEmpty())
+                    Belum ada data Biaya (MRP) yang di-upload ke sistem. Silakan upload file MRP pada menu <a href="{{ route('upload.index') }}" class="font-bold underline text-[#12544F]">Upload Laporan</a>.
+                @else
+                    Data Biaya MRP belum tersedia untuk periode <strong>{{ $bulanNames[$selectedBulan] ?? $selectedBulan }} {{ $selectedTahun }}</strong>. Silakan upload file MRP pada menu <a href="{{ route('upload.index') }}" class="font-bold underline text-[#12544F]">Upload Laporan</a>.
+                @endif
             </div>
         @else
 
