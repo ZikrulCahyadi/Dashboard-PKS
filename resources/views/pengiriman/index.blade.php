@@ -3,7 +3,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
-                    Pengiriman Produk
+                    Detail Kirim
                 </h1>
                 <p class="text-xs text-gray-500 mt-0.5">Monitoring Pengiriman CPO, PK, dan Cangkang (Sumber: Sheet Detail_Kirim & LPH Seksi III)</p>
             </div>
