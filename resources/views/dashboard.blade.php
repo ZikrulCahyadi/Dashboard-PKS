@@ -82,26 +82,7 @@
                         </div>
                     </div>
 
-                    {{-- Right: Tanggal Selector Dropdown --}}
-                    @if(isset($allUploads) && $allUploads->count() > 0)
-                    <div class="relative z-10 flex items-center gap-2 w-full sm:w-auto" data-no-capture="true">
-                        <div class="flex items-center justify-between sm:justify-start gap-2 bg-black/20 backdrop-blur-sm border border-white/20 px-3 py-1.5 rounded-xl shadow-xs w-full sm:w-auto">
-                            <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                            </svg>
-                            <label for="select-tanggal" class="text-[11px] font-bold uppercase tracking-wider text-emerald-200/90 shrink-0">Pilih Periode:</label>
-                            <select id="select-tanggal" onchange="window.location.href = '{{ route('dashboard') }}?tanggal=' + this.value"
-                                    class="bg-transparent text-white font-bold text-xs sm:text-sm border-none focus:outline-none focus:ring-0 cursor-pointer pr-5 py-0.5">
-                                @foreach($allUploads as $u)
-                                    @php $tglFormat = \Carbon\Carbon::parse($u->tanggal)->translatedFormat('d M Y'); @endphp
-                                    <option value="{{ $u->tanggal }}" {{ $selectedDate === $u->tanggal ? 'selected' : '' }} class="text-gray-900 bg-white">
-                                        s.d. {{ $tglFormat }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    @endif
+
                 </div>
             </div>
 
