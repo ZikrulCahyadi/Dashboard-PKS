@@ -1,0 +1,11 @@
+kode,nama,jenis,urutan
+ST-1,Storage Tank 1,CPO,1
+ST-2,Storage Tank 2,CPO,2
+POT-1,Pure Oil Tank 1,CPO,3
+CT-1,Continuous Tank 1,CPO,4
+POT-2,Pure Oil Tank 2,CPO,5
+CT-2,Continuous Tank 2,CPO,6
+ST-3,Storage Tank 3,CPO,7
+PO-1,Pome Oil Bak Recovery,POME OIL,8
+PO-2,Pome Tank 1,POME OIL,9
+ST-4,Storage Tank 4,CPO,10

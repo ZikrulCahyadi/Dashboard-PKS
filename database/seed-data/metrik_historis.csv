@@ -1,0 +1,34 @@
+kode,nama,satuan,kelompok,desimal,urutan
+kapasitas_tph,Kapasitas pabrik,TPH,sebaran,2,1
+cpo_ton,CPO produksi,ton,sebaran,0,2
+kernel_ton,Kernel produksi,ton,sebaran,0,3
+solar_liter,Pemakaian solar,liter,sebaran,0,4
+calsium_kg,Pemakaian calsium,kg,sebaran,0,5
+uf_commercial,Utility factor commercial,%,sebaran,1,6
+tbs_olah_ton,TBS olah,ton,sebaran,0,7
+ffa_cpo,Free fatty acid (FFA) CPO,%,sebaran,2,8
+ffa_kernel,Free fatty acid (FFA) kernel,%,sebaran,2,9
+rasio_calsium,Rasio pemakaian calsium,kg/ton TBS,sebaran,2,10
+oer_bulanan,OER bulanan,%,rendemen,2,11
+ker_bulanan,KER bulanan,%,rendemen,2,12
+oil_losses_bulanan,Oil losses bulanan,%,rendemen,3,13
+kernel_losses_bulanan,Kernel losses bulanan,%,rendemen,3,14
+mentah,Mentah,%,mutu_kematangan,2,15
+kurang_matang,Kurang matang,%,mutu_kematangan,2,16
+matang,Matang,%,mutu_kematangan,2,17
+lewat_matang,Lewat matang,%,mutu_kematangan,2,18
+janjang_kosong,Janjang kosong,%,mutu_kematangan,2,19
+busuk,Busuk,%,mutu_kematangan,2,20
+tandan_panjang,Tandan panjang,%,mutu_kondisi,2,21
+dura,Dura,%,mutu_kondisi,2,22
+kotor,Kotor,%,mutu_kondisi,2,23
+restan,Restan,%,mutu_kondisi,2,24
+hama,Hama,%,mutu_kondisi,2,25
+basah,Basah,%,mutu_kondisi,2,26
+partenocarpic,Partenocarpic,%,mutu_kondisi,2,27
+hard_bunch,Hard bunch,%,mutu_kondisi,2,28
+segar_2_hari,Segar atau lebih dari 2 hari,%,mutu_kondisi,2,29
+kuning,Kuning,%,mutu_warna,2,30
+kuning_orange,Kuning orange,%,mutu_warna,2,31
+orange,Orange,%,mutu_warna,2,32
+brondolan,Brondolan,%,mutu_warna,2,33

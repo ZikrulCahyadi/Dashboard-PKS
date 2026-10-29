@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body style="padding: 20px;">
+    <div style="width: 500px; height: 300px; position: relative;">
+        <canvas id="testCanvas"></canvas>
+    </div>
+    <div id="output" style="white-space: pre; font-family: monospace; margin-top: 20px;"></div>
+
+    <script>
+        const out = document.getElementById('output');
+        function log(m) { out.textContent += m + '\n'; }
+        window.onerror = (e, s, l) => log('ERR: ' + e + ' at line ' + l);
+
+        const canvas = document.getElementById('testCanvas');
+        const chart = new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: ['1', '2', '3', '4', '5'],
+                datasets: [{
+                    label: 'Realisasi',
+                    data: [72.6, 78.3, 60.4, 78.7, 87.1],
+                    pointRadius: 6,
+                    pointHoverRadius: 10,
+                    pointHitRadius: 40
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    tooltip: {
+                        enabled: true
+                    }
+                }
+            }
+        });
+
+        log('Chart created. Tooltip plugin exists: ' + !!chart.tooltip);
+        
+        // Simulate hover on point 0
+        setTimeout(() => {
+            const meta = chart.getDatasetMeta(0);
+            const pt = meta.data[0];
+            log('Point 0: x=' + pt.x + ', y=' + pt.y);
+            
+            // Dispatch mousemove
+            const rect = canvas.getBoundingClientRect();
+            const evt = new MouseEvent('mousemove', {
+                clientX: rect.left + pt.x,
+                clientY: rect.top + pt.y,
+                bubbles: true
+            });
+            canvas.dispatchEvent(evt);
+            
+            setTimeout(() => {
+                log('Active elements after hover: ' + chart.getActiveElements().length);
+                log('Tooltip opacity: ' + (chart.tooltip ? chart.tooltip.opacity : 'no tooltip'));
+                log('Tooltip title: ' + (chart.tooltip && chart.tooltip.title ? JSON.stringify(chart.tooltip.title) : 'none'));
+                log('Tooltip body: ' + (chart.tooltip && chart.tooltip.body ? JSON.stringify(chart.tooltip.body) : 'none'));
+
+                // Save result to localStorage or ping backend
+                fetch('/api/test-log', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ log: out.textContent })
+                }).catch(() => {});
+            }, 300);
+        }, 500);
+    </script>
+</body>
+</html>

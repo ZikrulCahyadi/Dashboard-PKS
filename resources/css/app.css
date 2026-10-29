@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    .table-custom-striped {
+        @apply min-w-full divide-y divide-gray-200 text-sm;
+    }
+    .table-custom-striped thead {
+        @apply bg-green-800 text-white;
+    }
+    .table-custom-striped th {
+        @apply px-6 py-4 text-left font-bold tracking-wider uppercase text-[11px];
+    }
+    .table-custom-striped tbody {
+        @apply divide-y divide-gray-200 bg-white;
+    }
+    .table-custom-striped tbody tr:nth-child(odd) {
+        @apply bg-[#FFFFFF];
+    }
+    .table-custom-striped tbody tr:nth-child(even) {
+        @apply bg-[#F0FDF4];
+    }
+    .table-custom-striped tbody tr:hover {
+        @apply bg-[#DCFCE7] transition duration-150;
+    }
+    .table-custom-striped td {
+        @apply px-6 py-3 border-r border-gray-100 text-gray-800 border-b border-gray-200;
+    }
+}

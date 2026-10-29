@@ -1,0 +1,14 @@
+{
+  "name": "mill-performance-remotion",
+  "version": "1.0.0",
+  "description": "Remotion video animations for PKS Mill Performance",
+  "scripts": {
+    "start": "remotion preview src/index.ts",
+    "build": "remotion render src/index.ts KpiCards out/kpi_cards.mp4"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "^4.0.0"
+  }
+}
