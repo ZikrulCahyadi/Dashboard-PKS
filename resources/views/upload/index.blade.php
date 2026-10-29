@@ -62,69 +62,15 @@
             </div>
         @endif
 
-                {{-- ═══ Panduan & Ketentuan Format Excel ═══ --}}
-        <div x-data="{ openGuide: true }" class="mb-6 bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden">
-            <button type="button" @click="openGuide = !openGuide" class="w-full px-6 py-4 flex items-center justify-between bg-gradient-to-r from-emerald-50/70 via-white to-amber-50/30 hover:bg-emerald-50/90 transition text-left">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-[#12544F] text-white flex items-center justify-center shrink-0 shadow-xs">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-bold text-gray-900 flex items-center gap-2">
-                            Petunjuk Format &amp; Ketentuan Upload File Excel
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Penting</span>
-                        </h4>
-                        <p class="text-xs text-gray-500 mt-0.5">Panduan agar data terbaca akurat dan sistem tidak gagal saat mengekstrak metrik KPI</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <span class="text-xs font-semibold text-[#12544F]" x-text="openGuide ? 'Tutup Panduan' : 'Buka Panduan'">Tutup Panduan</span>
-                    <svg class="w-4 h-4 text-[#12544F] transition-transform duration-200" :class="openGuide ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                </div>
-            </button>
-
-            <div x-show="openGuide" x-cloak class="p-6 border-t border-gray-100 bg-white space-y-5 text-xs text-gray-700">
-                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3 text-amber-900">
-                    <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                    <div class="space-y-1">
-                        <p class="font-bold text-sm text-amber-900">PERINGATAN TATA LETAK KOLOM &amp; NAMA SHEET:</p>
-                        <ul class="list-disc list-inside space-y-1 text-xs text-amber-800">
-                            <li><strong>Jangan menyisipkan (insert) kolom baru</strong> di antara kolom-kolom utama karena sistem membaca data berdasarkan huruf kolom standar pabrik.</li>
-                            <li><strong>Jangan mengubah nama sheet utama</strong> (harus memuat teks <code>LPH</code> untuk laporan harian, dan <code>6.2</code> atau <code>Biaya Langsung</code> untuk file MRP).</li>
-                            <li>Jika tata letak kolom digeser ke kiri/kanan, data yang terbaca bisa menjadi <code>0</code> atau keliru kolom.</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                    {{-- Ketentuan LPH --}}
-                    <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/30 space-y-2">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#12544F]"></span>
-                            <h5 class="font-bold text-[#12544F] text-sm">1. Ketentuan File LPH (Laporan Harian)</h5>
-                        </div>
-                        <ul class="space-y-1.5 text-gray-600 pl-4 list-disc">
-                            <li><strong>Nama Sheet Utama:</strong> Wajib bernama <code>LPH</code> (atau memuat kata <code>LPH</code>).</li>
-                            <li><strong>Posisi Tanggal:</strong> Sel <code>L3</code> (Hari), <code>M4</code> (Bulan), dan <code>N3</code> (Tahun).</li>
-                            <li><strong>Kolom Standar:</strong> Kolom <code>C</code> (Uraian), <code>H</code> (Satuan), <code>I</code> (Hari Ini), <code>J</code> (s.d. Hari Ini), <code>L</code> (Real s.d. Bulan Ini), <code>M</code> (Anggaran s.d. Bulan Ini).</li>
-                            <li><strong>Sheet Tambahan (Opsional):</strong> <code>Detail_Kirim</code>, <code>Lab</code>, <code>TBS</code>, <code>Rend_M</code>, <code>Rend_D</code>, <code>Prod_M</code> (dibaca otomatis jika tersedia).</li>
-                        </ul>
-                    </div>
-
-                    {{-- Ketentuan MRP --}}
-                    <div class="p-4 rounded-xl border border-orange-200 bg-orange-50/30 space-y-2">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span>
-                            <h5 class="font-bold text-orange-900 text-sm">2. Ketentuan File MRP (Data Biaya)</h5>
-                        </div>
-                        <ul class="space-y-1.5 text-gray-600 pl-4 list-disc">
-                            <li><strong>Sheet Biaya Langsung:</strong> Harus bernama <code>6.2</code> atau memuat teks <code>Biaya Langsung</code>. <em>(Jangan gunakan sheet 6.1 karena memuat biaya tidak langsung).</em></li>
-                            <li><strong>Jika Nama Sheet Berbeda:</strong> Anda bisa mengetikkan nama sheet-nya secara langsung pada kolom isian di formulir upload sebelah kanan.</li>
-                            <li><strong>Cover Periode:</strong> Bulan dan tahun dibaca dari sheet <code>Cvr</code> (sel <code>G18</code> tahun dan <code>H18</code> bulan).</li>
-                            <li><strong>Kolom Biaya:</strong> Kolom <code>B</code> (Kode Akun), <code>C</code> (Nama Akun), <code>P-Q</code> (Rupiah), <code>R-S</code> (Rp/Kg TBS), <code>T</code> (Selisih).</li>
-                        </ul>
-                    </div>
-                </div>
+        {{-- ═══ Catatan Singkat Upload ═══ --}}
+        <div class="mb-6 p-4 rounded-xl bg-amber-50/90 border border-amber-200 flex items-center gap-3.5 text-amber-900 shadow-xs">
+            <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <div class="text-xs text-amber-800 leading-relaxed">
+                <strong class="font-bold text-amber-950">Catatan Penting:</strong> Gunakan template Excel standar pabrik. <strong>Jangan mengubah nama kolom atau menambah/menyisipkan kolom baru</strong> agar data dapat terbaca otomatis oleh sistem.
             </div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
