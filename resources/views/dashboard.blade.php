@@ -521,7 +521,7 @@
                 </div>
 
                 <!-- Canvas Chart Ringkas (Compact Height) -->
-                <div style="position: relative; width: 100%; height: 210px; max-width: 100%; overflow: hidden;">
+                <div class="max-w-4xl mx-auto" style="position: relative; width: 100%; height: 210px; overflow: hidden;">
                     <canvas id="dashboardTrendChart"></canvas>
                 </div>
             </div>
@@ -1209,9 +1209,9 @@
                             backgroundColor: gradient,
                             hoverBackgroundColor: '#0d3e3a',
                             borderRadius: 4,
-                            barPercentage: 0.6,
-                            categoryPercentage: 0.7,
-                            maxBarThickness: 36,
+                            barPercentage: 0.75,
+                            categoryPercentage: 0.85,
+                            maxBarThickness: 52,
                             type: 'bar',
                             order: 2
                         }
@@ -1254,7 +1254,7 @@
                             },
                             scales: {
                                 y: {
-                                    beginAtZero: false,
+                                    beginAtZero: true,
                                     grid: { color: 'rgba(226, 232, 240, 0.6)' },
                                     title: {
                                         display: true,
