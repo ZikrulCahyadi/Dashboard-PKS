@@ -10,17 +10,68 @@ use Exception;
 
 class MrpImportService
 {
-    public function import($filePath, $fileName)
+    public function import($filePath, $fileName, $customSheet = null)
     {
         $reader = IOFactory::createReaderForFile($filePath);
         $reader->setReadDataOnly(true);
-        $reader->setLoadSheetsOnly(['6.2', 'Cvr']);
+
+        $allSheetNames = $reader->listWorksheetNames($filePath);
+
+        // 1. Cari sheet Biaya Langsung (custom atau auto-detect 6.2 / Biaya Langsung)
+        $targetSheetName = null;
+        if ($customSheet && in_array(trim($customSheet), $allSheetNames)) {
+            $targetSheetName = trim($customSheet);
+        } else {
+            // Prioritas 1: nama persis '6.2'
+            foreach ($allSheetNames as $sName) {
+                if (trim($sName) === '6.2') {
+                    $targetSheetName = $sName;
+                    break;
+                }
+            }
+            // Prioritas 2: mengandung kata '6.2'
+            if (!$targetSheetName) {
+                foreach ($allSheetNames as $sName) {
+                    if (stripos($sName, '6.2') !== false) {
+                        $targetSheetName = $sName;
+                        break;
+                    }
+                }
+            }
+            // Prioritas 3: mengandung kata 'biaya langsung'
+            if (!$targetSheetName) {
+                foreach ($allSheetNames as $sName) {
+                    if (stripos($sName, 'biaya langsung') !== false || stripos($sName, 'biaya_langsung') !== false) {
+                        $targetSheetName = $sName;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!$targetSheetName) {
+            $sheetListStr = implode(', ', array_map(fn($s) => "'$s'", $allSheetNames));
+            throw new Exception("Sheet Biaya Langsung tidak ditemukan. Sistem mencari sheet '6.2' atau 'Biaya Langsung'. Sheet yang terdeteksi di file Anda: [$sheetListStr]. Harap masukkan nama sheet secara manual pada form upload.");
+        }
+
+        // 2. Cari sheet Cover periode (Cvr / Cover)
+        $cvrSheetName = null;
+        foreach ($allSheetNames as $sName) {
+            if (stripos($sName, 'cvr') !== false || stripos($sName, 'cover') !== false) {
+                $cvrSheetName = $sName;
+                break;
+            }
+        }
+
+        $sheetsToLoad = [$targetSheetName];
+        if ($cvrSheetName) {
+            $sheetsToLoad[] = $cvrSheetName;
+        }
+
+        $reader->setLoadSheetsOnly($sheetsToLoad);
         $spreadsheet = $reader->load($filePath);
 
-        $sheet62 = $spreadsheet->getSheetByName('6.2');
-        if (!$sheet62) {
-            throw new Exception("Sheet '6.2' tidak ditemukan di file MRP.");
-        }
+        $sheet62 = $spreadsheet->getSheetByName($targetSheetName);
 
         $getVal = function($cellAddress, $targetSheet = null) use ($sheet62) {
             $ws = $targetSheet ?: $sheet62;
@@ -40,7 +91,7 @@ class MrpImportService
         };
 
         // Baca periode dari sheet Cvr jika ada: bulan dari H18, tahun dari G18
-        $cvr = $spreadsheet->getSheetByName('Cvr');
+        $cvr = $cvrSheetName ? $spreadsheet->getSheetByName($cvrSheetName) : null;
         $tahun = null;
         $bulan = null;
 

@@ -27,10 +27,21 @@ class LphImportService
         $reader->setReadDataOnly(false);
         $reader->setLoadSheetsOnly(['LPH', 'Rend_M', 'Rend_D', 'Prod_M', 'Detail_Kirim', 'Power', 'Lab', 'TBS']);
         $spreadsheet = $reader->load($filePath);
-        $sheet = $spreadsheet->getSheetByName('LPH');
-        if (!$sheet) {
-            throw new Exception("Sheet 'LPH' tidak ditemukan di file LHP.");
+        $allSheetNames = $spreadsheet->getSheetNames();
+        $targetLphSheet = null;
+        foreach ($allSheetNames as $sName) {
+            if (trim($sName) === 'LPH' || stripos($sName, 'lph') !== false) {
+                $targetLphSheet = $sName;
+                break;
+            }
         }
+
+        if (!$targetLphSheet) {
+            $sheetListStr = implode(', ', array_map(fn($s) => "'$s'", $allSheetNames));
+            throw new Exception("Sheet 'LPH' tidak ditemukan di file. Sheet yang ada di file Anda: [$sheetListStr]. Pastikan nama sheet memuat 'LPH'.");
+        }
+
+        $sheet = $spreadsheet->getSheetByName($targetLphSheet);
 
         $cfg = config('lph-import');
         $getVal = function($cellAddress, $targetSheet = null) use ($sheet) {

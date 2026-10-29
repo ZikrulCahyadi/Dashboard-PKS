@@ -31,7 +31,8 @@ class UploadController extends Controller
             $path = $file->storeAs('uploads/lph', $fileName);
             
             $absolutePath = \Illuminate\Support\Facades\Storage::path($path);
-            $result = $service->import($absolutePath, $fileName);
+            $customSheet = $request->input('sheet_mrp');
+            $result = $service->import($absolutePath, $fileName, $customSheet);
             
             $msg = "Data LPH tanggal {$result['tanggal']} berhasil diimpor. Tersimpan {$result['rincian_count']} baris rincian dan {$result['tren_count']} data tren.";
             return back()->with('success', $msg);
@@ -52,7 +53,8 @@ class UploadController extends Controller
             $path = $file->storeAs('uploads/mrp', $fileName);
             
             $absolutePath = \Illuminate\Support\Facades\Storage::path($path);
-            $result = $service->import($absolutePath, $fileName);
+            $customSheet = $request->input('sheet_mrp');
+            $result = $service->import($absolutePath, $fileName, $customSheet);
             
             $msg = "Data MRP bulan {$result['bulan']} tahun {$result['tahun']} berhasil diimpor. Tersimpan {$result['rincian_count']} baris rincian.";
             return back()->with('success', $msg);
