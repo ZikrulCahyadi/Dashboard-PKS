@@ -3,7 +3,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
-                    Mutu Produksi
+                    Lab
                 </h1>
                 <p class="text-xs text-gray-500 mt-0.5">Monitoring parameter mutu CPO & Kernel harian (Sumber: File LHP Sheet Lab)</p>
             </div>
@@ -37,7 +37,7 @@
 
         @if($dailyRecords->isEmpty() && !$summaryRecord)
             <div class="bg-amber-50 border border-amber-200 p-6 rounded-xl text-center text-amber-800 text-sm">
-                Data Mutu Produksi belum tersedia untuk periode <strong>{{ $periodTitle }}</strong>. Silakan upload file LHP pada menu <a href="{{ route('upload.index') }}" class="font-bold underline text-[#12544F]">Upload Laporan</a>.
+                Data Lab belum tersedia untuk periode <strong>{{ $periodTitle }}</strong>. Silakan upload file LHP pada menu <a href="{{ route('upload.index') }}" class="font-bold underline text-[#12544F]">Upload Laporan</a>.
             </div>
         @else
 
@@ -45,7 +45,7 @@
         <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                    Ringkasan Mutu Produksi (Rata-Rata Tertimbang s.d. Tanggal)
+                    Ringkasan Lab (Rata-Rata Tertimbang s.d. Tanggal)
                 </span>
                 <span class="text-[11px] text-gray-400 italic">*Sumber: Baris 40 Sheet Lab</span>
             </div>

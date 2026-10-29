@@ -291,11 +291,11 @@
                         Sebaran Bulanan
                     </a>
 
-                    <!-- 5. Mutu Produksi -->
+                    <!-- 5. Lab -->
                     <a href="{{ route('mutu.index') }}"
                        class="sb-link {{ request()->routeIs('mutu*') ? 'on' : '' }}">
                         <svg class="ico w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 5h6m-7 14h8a2 2 0 002-2v-5a4 4 0 00-1.172-2.828L15 9V5H9v4L7.172 11.172A4 4 0 006 14v5a2 2 0 002 2z"/></svg>
-                        Mutu Produksi
+                        Lab
                     </a>
 
                     <!-- 6. Penerimaan TBS -->
