@@ -37,11 +37,16 @@ class SebaranController extends Controller
             7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
         ];
 
+        $rawLabel = $indikatorList[$selectedKey] ?? '';
+        preg_match('/\((.*?)\)/', $rawLabel, $matches);
+        $satuan = $matches[1] ?? 'Nilai';
+
         return view('sebaran.index', compact(
             'indikatorList',
             'selectedKey',
             'rows',
-            'bulanNames'
+            'bulanNames',
+            'satuan'
         ));
     }
 }

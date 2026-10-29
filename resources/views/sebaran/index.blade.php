@@ -353,7 +353,7 @@
                 const ctx = document.getElementById('chartSebaran');
                 if (!ctx || rowsData.length === 0) return;
 
-                const satuan = @json($satuan);
+                const satuan = @json($satuan ?? "Nilai");
 
                 // Konfigurasi Grouped Bar + Line Target:
                 // 2026: Batang Hijau Pabrik Utama (#12544F)
