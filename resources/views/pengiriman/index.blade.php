@@ -24,24 +24,24 @@
 
     <div class="space-y-6" id="pengiriman-page-container">
 
-        <!-- Top Action & Info Bar -->
-        <div class="bg-white p-4 rounded-xl border border-gray-200/80 shadow-sm" data-no-capture="true">
-            <div class="text-xs text-gray-600">
-                Menampilkan data pengiriman: <span class="font-bold text-[#12544F]">{{ \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') }} s.d. {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') }}</span>
-            </div>
-        </div>
-
         @if(!$upload)
             <div class="bg-amber-50 border border-amber-200 p-6 rounded-xl text-center text-amber-800 text-sm">
                 @if(empty($availableDates))
-                    Belum ada data Pengiriman yang di-upload ke sistem. Silakan upload file LPH pada menu <a href="{{ route('upload.index') }}" class="font-bold underline text-[#12544F]">Upload Laporan</a>.
+                    Belum ada data Detail Kirim yang di-upload ke sistem. Silakan upload file LPH pada menu <a href="{{ route('upload.index') }}" class="font-bold underline text-[#12544F]">Upload Laporan</a>.
                 @else
-                    Data Pengiriman belum tersedia untuk tanggal <strong>{{ \Carbon\Carbon::parse($selectedDate)->translatedFormat('d F Y') }}</strong>. Silakan upload file LPH pada menu <a href="{{ route('upload.index') }}" class="font-bold underline text-[#12544F]">Upload Laporan</a>.
+                    Data Detail Kirim belum tersedia untuk tanggal <strong>{{ $selectedDate ? \Carbon\Carbon::parse($selectedDate)->translatedFormat('d F Y') : '-' }}</strong>. Silakan upload file LPH pada menu <a href="{{ route('upload.index') }}" class="font-bold underline text-[#12544F]">Upload Laporan</a>.
                 @endif
             </div>
         @else
 
         <div id="area-cetak-pengiriman" class="space-y-6">
+
+            <!-- Top Action & Info Bar -->
+            <div class="bg-white p-4 rounded-xl border border-gray-200/80 shadow-sm" data-no-capture="true">
+                <div class="text-xs text-gray-600">
+                    Menampilkan data pengiriman: <span class="font-bold text-[#12544F]">{{ \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') }} s.d. {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') }}</span>
+                </div>
+            </div>
 
             <!-- 2. KARTU RINGKASAN PER PRODUK (CPO, PK, Cangkang) + CEK SILANG LPH SEKSI III -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">

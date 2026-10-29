@@ -16,11 +16,11 @@ class MutuProduksiService
     {
         $availableDates = LphUpload::orderBy('tanggal', 'desc')->pluck('tanggal')->toArray();
         if (!$selectedDate) {
-            $selectedDate = $availableDates[0] ?? Carbon::now()->format('Y-m-d');
+            $selectedDate = $availableDates[0] ?? null;
         }
 
-        $carbon = Carbon::parse($selectedDate);
-        $daysInMonth = (int)$carbon->daysInMonth;
+        $carbon = $selectedDate ? Carbon::parse($selectedDate) : null;
+        $daysInMonth = $carbon ? (int)$carbon->daysInMonth : 30;
 
         // Ambil data dari tabel mutu_produksis
         $records = MutuProduksi::where('tanggal_laporan', $selectedDate)
@@ -189,8 +189,8 @@ class MutuProduksiService
         return [
             'availableDates' => $availableDates,
             'selectedDate' => $selectedDate,
-            'periodTitle' => $carbon->translatedFormat('d F Y'),
-            'monthTitle' => $carbon->translatedFormat('F Y'),
+            'periodTitle' => $carbon ? $carbon->translatedFormat('d F Y') : '-',
+            'monthTitle' => $carbon ? $carbon->translatedFormat('F Y') : '-',
             'summaryRecord' => $summaryRecord,
             'summaryCards' => $summaryCards,
             'dailyRecords' => $dailyRecords,

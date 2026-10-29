@@ -36,8 +36,8 @@ class BiayaController extends Controller
                 $selectedTahun = $availablePeriods->first()->tahun;
                 $selectedBulan = $availablePeriods->first()->bulan;
             } else {
-                $selectedTahun = (int) date('Y');
-                $selectedBulan = (int) date('n');
+                $selectedTahun = null;
+                $selectedBulan = null;
             }
         } else {
             $selectedTahun = (int) $selectedTahun;

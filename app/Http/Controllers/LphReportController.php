@@ -12,7 +12,7 @@ class LphReportController extends Controller
     public function index(Request $request)
     {
         $availableDates = LphUpload::orderBy('tanggal', 'desc')->pluck('tanggal')->toArray();
-        $selectedDate = $request->input('tanggal', $availableDates[0] ?? date('Y-m-d'));
+        $selectedDate = $request->input('tanggal', $availableDates[0] ?? null);
 
         // Ambil upload id untuk tanggal yang dipilih
         $upload = LphUpload::where('tanggal', $selectedDate)->first();

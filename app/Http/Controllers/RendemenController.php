@@ -14,13 +14,13 @@ class RendemenController extends Controller
     {
         // Ambil daftar tanggal laporan dari LPH yang tersedia
         $availableDates = LphUpload::orderBy('tanggal', 'desc')->pluck('tanggal')->toArray();
-        $selectedDate = $request->input('tanggal', $availableDates[0] ?? date('Y-m-d'));
+        $selectedDate = $request->input('tanggal', $availableDates[0] ?? null);
 
         // Bulan aktif dari tanggal laporan yang dipilih
-        $carbon = Carbon::parse($selectedDate);
-        $activeMonth = (int) $carbon->format('n'); // 1..12
-        $daysInMonth = (int) $carbon->daysInMonth; // 28..31
-        $activeDay = (int) $carbon->format('j');   // hari berjalan
+        $carbon = $selectedDate ? Carbon::parse($selectedDate) : null;
+        $activeMonth = $carbon ? (int) $carbon->format('n') : 9;
+        $daysInMonth = $carbon ? (int) $carbon->daysInMonth : 30;
+        $activeDay = $carbon ? (int) $carbon->format('j') : 20;
 
         // 1. Data Bulanan (Rend_M)
         $dataBulanan = AnalisaRendemenBulanan::where('tanggal_laporan', $selectedDate)

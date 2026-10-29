@@ -13,24 +13,29 @@ class PengirimanController extends Controller
     public function index(Request $request)
     {
         $availableDates = LphUpload::orderBy('tanggal', 'desc')->pluck('tanggal')->toArray();
-        $selectedDate = $request->input('tanggal', $availableDates[0] ?? date('Y-m-d'));
+        $selectedDate = $request->input('tanggal', $availableDates[0] ?? null);
 
-        $upload = LphUpload::where('tanggal', $selectedDate)->first();
+        $upload = $selectedDate ? LphUpload::where('tanggal', $selectedDate)->first() : null;
 
         // Rentang tanggal dari awal bulan sampai tanggal laporan yang dipilih
-        $selCarbon = Carbon::parse($selectedDate);
-        $startDate = $selCarbon->copy()->startOfMonth()->format('Y-m-d');
-        $endDate = $selCarbon->format('Y-m-d');
+        if ($selectedDate) {
+            $selCarbon = Carbon::parse($selectedDate);
+            $startDate = $selCarbon->copy()->startOfMonth()->format('Y-m-d');
+            $endDate = $selCarbon->format('Y-m-d');
+        } else {
+            $startDate = null;
+            $endDate = null;
+        }
 
         // Data pengiriman periode s.d. tanggal laporan
         $queryBase = Pengiriman::query();
-        if ($upload) {
+        if ($upload && $startDate && $endDate) {
             $queryBase->where('upload_id', $upload->id);
+            $queryBase->whereBetween('tanggal_kirim', [$startDate, $endDate]);
         } else {
             // Jika upload belum ada untuk tanggal tersebut
             $queryBase->whereRaw('1 = 0');
         }
-        $queryBase->whereBetween('tanggal_kirim', [$startDate, $endDate]);
 
         // 1. Data untuk Ringkasan Produk & LPH Cross-Check
         $allPeriodItems = (clone $queryBase)->get();
@@ -103,11 +108,13 @@ class PengirimanController extends Controller
         // 2. Data Grafik Batang Pengiriman per Tanggal (Ton)
         // Kelompokkan per tanggal_kirim (format Y-m-d)
         $chartDates = [];
-        $currentD = Carbon::parse($startDate);
-        $endD = Carbon::parse($endDate);
-        while ($currentD->lte($endD)) {
-            $chartDates[] = $currentD->format('Y-m-d');
-            $currentD->addDay();
+        if ($startDate && $endDate) {
+            $currentD = Carbon::parse($startDate);
+            $endD = Carbon::parse($endDate);
+            while ($currentD->lte($endD)) {
+                $chartDates[] = $currentD->format('Y-m-d');
+                $currentD->addDay();
+            }
         }
 
         $groupedByDateProd = $allPeriodItems->groupBy(function($item) {

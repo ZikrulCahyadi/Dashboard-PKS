@@ -23,12 +23,6 @@
     </x-slot>
 
     <div class="space-y-6" id="biaya-section">
-        <div class="bg-white p-4 rounded-md border border-gray-200 shadow-2xs">
-            <div class="text-xs text-gray-600">
-                Menampilkan data periode: <span class="font-bold text-[#12544F]">{{ $bulanNames[$selectedBulan] ?? $selectedBulan }} {{ $selectedTahun }}</span>
-            </div>
-        </div>
-
         @if($kartuItems->isEmpty() && $stasiunItems->isEmpty() && $jenisBiayaItems->isEmpty())
             <div class="bg-amber-50 border border-amber-200 p-6 rounded-md text-center text-amber-800 text-sm">
                 @if($availablePeriods->isEmpty())
@@ -38,6 +32,12 @@
                 @endif
             </div>
         @else
+
+        <div class="bg-white p-4 rounded-md border border-gray-200 shadow-2xs">
+            <div class="text-xs text-gray-600">
+                Menampilkan data periode: <span class="font-bold text-[#12544F]">{{ $bulanNames[$selectedBulan] ?? $selectedBulan }} {{ $selectedTahun }}</span>
+            </div>
+        </div>
 
         <!-- 3 KARTU RINGKASAN BIAYA LANGSUNG -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="kartu-biaya-grid">

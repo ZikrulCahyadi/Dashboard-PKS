@@ -18,10 +18,10 @@ class PenerimaanTbsService
     {
         $availableDates = LphUpload::orderBy('tanggal', 'desc')->pluck('tanggal')->toArray();
         if (!$selectedDate) {
-            $selectedDate = $availableDates[0] ?? Carbon::now()->format('Y-m-d');
+            $selectedDate = $availableDates[0] ?? null;
         }
 
-        $carbon = Carbon::parse($selectedDate);
+        $carbon = $selectedDate ? Carbon::parse($selectedDate) : null;
 
         // 1. Rekap Bulan (Summary Bulanan & Cek Silang LPH)
         $rekapBulan = PenerimaanTbsRekapBulan::where('tanggal_laporan', $selectedDate)->first();
@@ -136,8 +136,8 @@ class PenerimaanTbsService
         return [
             'availableDates' => $availableDates,
             'selectedDate' => $selectedDate,
-            'periodTitle' => $carbon->translatedFormat('d F Y'),
-            'monthTitle' => $carbon->translatedFormat('F Y'),
+            'periodTitle' => $carbon ? $carbon->translatedFormat('d F Y') : '-',
+            'monthTitle' => $carbon ? $carbon->translatedFormat('F Y') : '-',
             'rekapBulan' => $rekapBulan,
             'rekapAsals' => $rekapAsals,
             'suppliers' => $suppliers,
