@@ -521,7 +521,7 @@
                 </div>
 
                 <!-- Canvas Chart Ringkas (Compact Height) -->
-                <div class="max-w-4xl mx-auto" style="position: relative; width: 100%; height: 210px; overflow: hidden;">
+                <div style="position: relative; width: 100%; height: 250px; overflow: hidden;">
                     <canvas id="dashboardTrendChart"></canvas>
                 </div>
             </div>
@@ -1209,9 +1209,9 @@
                             backgroundColor: gradient,
                             hoverBackgroundColor: '#0d3e3a',
                             borderRadius: 4,
-                            barPercentage: 0.75,
-                            categoryPercentage: 0.85,
-                            maxBarThickness: 52,
+                            barPercentage: 0.65,
+                            categoryPercentage: 0.75,
+                            maxBarThickness: 46,
                             type: 'bar',
                             order: 2
                         }
@@ -1254,7 +1254,7 @@
                             },
                             scales: {
                                 y: {
-                                    beginAtZero: true,
+                                    beginAtZero: ['tbs_proses', 'kapasitas', 'uf_commercial', 'oer', 'ker'].includes(this.activeKey),
                                     grid: { color: 'rgba(226, 232, 240, 0.6)' },
                                     title: {
                                         display: true,
@@ -1265,6 +1265,7 @@
                                     ticks: {
                                         color: '#64748b',
                                         font: { size: 10.5 },
+                                        precision: meta.dec,
                                         callback: function(val) {
                                             return new Intl.NumberFormat('id-ID', { maximumFractionDigits: meta.dec }).format(val);
                                         }

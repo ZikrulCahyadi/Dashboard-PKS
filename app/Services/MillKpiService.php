@@ -120,40 +120,43 @@ class MillKpiService
             ->keyBy('bulan');
 
         $formatBulanan = function($kode) use ($trens, $bulanNama, $tanggal, $result, $anggaranPerBulan) {
-            $filtered = $trens->where('kode', $kode)->where('jenis', 'bulanan')->filter(function($t) {
-                return $t->periode !== 12 && $t->periode !== '12';
-            });
+            $filtered = $trens->where('kode', $kode)->where('jenis', 'bulanan');
 
-            $mapBulan = [
-                'JAN' => 'Jan', 'FEB' => 'Feb', 'MAR' => 'Mar', 'APR' => 'Apr',
-                'MAY' => 'Mei', 'JUN' => 'Jun', 'JUL' => 'Jul', 'AUG' => 'Agu',
-                'SEP' => 'Sep', 'OCT' => 'Okt', 'NOV' => 'Nov', 'DEC' => 'Des'
+            $mMapRev = [
+                'JAN' => 1, 'FEB' => 2, 'MAR' => 3, 'APR' => 4,
+                'MAY' => 5, 'JUN' => 6, 'JUL' => 7, 'AUG' => 8,
+                'SEP' => 9, 'OCT' => 10, 'NOV' => 11, 'DEC' => 12,
+                'MEI' => 5, 'AGU' => 8, 'OKT' => 10, 'DES' => 12
             ];
 
-            $res = [];
+            $byMonth = [];
             foreach ($filtered as $t) {
                 $p = $t->periode;
-                if (is_numeric($p) && $p >= 1 && $p <= 11) {
-                    $p = $bulanNama[(int)$p];
-                } elseif (is_string($p) && isset($mapBulan[strtoupper($p)])) {
-                    $p = $mapBulan[strtoupper($p)];
+                $bNum = null;
+                if (is_numeric($p) && (int)$p >= 1 && (int)$p <= 12) {
+                    $bNum = (int)$p;
+                } elseif (isset($mMapRev[strtoupper(trim((string)$p))])) {
+                    $bNum = $mMapRev[strtoupper(trim((string)$p))];
                 }
-                
-                $ang = $t->anggaran ? (float)$t->anggaran : null;
-                $bulanNum = null;
-                if (is_numeric($t->periode) && (int)$t->periode >= 1 && (int)$t->periode <= 12) {
-                    $bulanNum = (int)$t->periode;
-                } elseif (isset($mapBulan[strtoupper((string)$t->periode)])) {
-                    $mMapRev = ['JAN'=>1,'FEB'=>2,'MAR'=>3,'APR'=>4,'MAY'=>5,'JUN'=>6,'JUL'=>7,'AUG'=>8,'SEP'=>9,'OCT'=>10,'NOV'=>11,'DEC'=>12];
-                    $bulanNum = $mMapRev[strtoupper((string)$t->periode)] ?? null;
+                if ($bNum && $bNum <= 12) {
+                    $byMonth[$bNum] = $t;
                 }
-                if ($ang === null && $bulanNum && $anggaranPerBulan->has($bulanNum)) {
+            }
+
+            $res = [];
+            for ($m = 1; $m <= 12; $m++) {
+                $pLabel = $bulanNama[$m];
+                $t = $byMonth[$m] ?? null;
+                $nilai = ($t && $t->nilai !== null && $t->nilai !== '') ? (float)$t->nilai : null;
+                $ang = ($t && $t->anggaran) ? (float)$t->anggaran : null;
+
+                if ($ang === null && $anggaranPerBulan->has($m)) {
                     if ($kode === 'tbs_proses') {
-                        $ang = round($anggaranPerBulan[$bulanNum]->tbs_ton);
+                        $ang = round($anggaranPerBulan[$m]->tbs_ton);
                     } elseif ($kode === 'oer') {
-                        $ang = round($anggaranPerBulan[$bulanNum]->oer, 2);
+                        $ang = round($anggaranPerBulan[$m]->oer, 2);
                     } elseif ($kode === 'ker') {
-                        $ang = round($anggaranPerBulan[$bulanNum]->ker, 2);
+                        $ang = round($anggaranPerBulan[$m]->ker, 2);
                     }
                 }
                 if ($kode === 'kapasitas' && ($ang === null || $ang == 0)) {
@@ -164,8 +167,8 @@ class MillKpiService
                 }
 
                 $res[] = [
-                    'periode' => $p,
-                    'nilai' => $t->nilai !== null ? (float)$t->nilai : null,
+                    'periode' => $pLabel,
+                    'nilai' => $nilai,
                     'anggaran' => $ang
                 ];
             }
