@@ -75,9 +75,9 @@
                         <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight">{{ $data['title'] }}</h2>
                         <div class="flex items-center flex-wrap gap-2 mt-1">
                             <p class="text-xs" style="color:rgba(255,255,255,0.85);font-weight:500;">PKS Limpah Sejahtera &mdash; Dashboard KPI Real-time</p>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-[11px] font-semibold border border-emerald-400/30">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                <span>Sinkron Otomatis</span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-200 text-[10.5px] font-medium border border-white/15">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                                <span>Data Terverifikasi</span>
                             </span>
                         </div>
                     </div>
@@ -478,70 +478,50 @@
             </div>
 
             <!-- Section Label: Grafik Tren Performa -->
-            <div class="flex justify-between items-end pt-3">
+            <div class="flex justify-between items-center pt-2">
                 <div class="section-label">
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Tren Performa Bulanan Pabrik</span>
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Tren Performa Bulanan</span>
                 </div>
-                <button type="button" @click.stop="copyElement('kartu-grafik-kpi', 'Grafik Tersalin', $event)" data-no-capture="true" class="btn-micro text-xs font-bold text-[#12544F] bg-green-50 hover:bg-green-100 border border-green-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1 focus:outline-none shadow-xs cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                    Salin Grafik
+                <button type="button" @click.stop="copyElement('kartu-grafik-kpi', 'Grafik Tersalin', $event)" data-no-capture="true" class="btn-micro text-xs font-semibold text-[#12544F] bg-white hover:bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg transition flex items-center gap-1.5 focus:outline-none shadow-2xs cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    <span>Salin Grafik</span>
                 </button>
             </div>
 
-            <!-- Kartu Grafik KPI Interaktif (Executive Trend View) -->
-            <div id="kartu-grafik-kpi" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-100/80 space-y-4" x-data="dashboardChartComponent()">
-                <!-- Header Card: Title + Tab Pills -->
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-gray-100">
-                    <div>
+            <!-- Kartu Grafik KPI Ringkas & Elegan -->
+            <div id="kartu-grafik-kpi" class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-gray-200/80 space-y-3" x-data="dashboardChartComponent()">
+                <!-- Header: Judul & Pill Switcher -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2.5 border-b border-gray-100">
+                    <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#12544F]"></span>
-                            <h3 class="text-base sm:text-lg font-extrabold text-gray-900 tracking-tight" x-text="currentMeta.fullLabel">
+                            <span class="w-1.5 h-4 rounded-full bg-[#12544F]"></span>
+                            <h3 class="text-sm sm:text-base font-bold text-gray-900 tracking-tight" x-text="currentMeta.fullLabel">
                                 Tren Bulanan TBS Olah vs Target
                             </h3>
                         </div>
-                        <p class="text-xs text-gray-500 mt-0.5">Batang hijau Realisasi per bulan vs Garis putus-putus oranye Target Anggaran 2026</p>
+                        <p class="text-[11px] text-gray-500 mt-0.5">
+                            Rata-rata: <span class="font-bold text-gray-700" x-text="stats.avg + ' ' + currentMeta.satuan">--</span>
+                            <span class="mx-1.5 text-gray-300">•</span>
+                            Puncak: <span class="font-bold text-emerald-700" x-text="stats.max + ' ' + currentMeta.satuan + (stats.maxPeriode ? ' (' + stats.maxPeriode + ')' : '')">--</span>
+                            <span class="mx-1.5 text-gray-300">•</span>
+                            Target: <span class="font-bold text-amber-700" x-text="stats.target + ' ' + currentMeta.satuan">--</span>
+                        </p>
                     </div>
 
-                    <!-- Filter Pill Switcher -->
-                    <div class="flex items-center flex-wrap gap-1 p-1 bg-gray-50/90 rounded-xl border border-gray-200" data-no-capture="true">
+                    <!-- Clean Corporate Pills (No Emojis) -->
+                    <div class="flex items-center flex-wrap gap-1 p-0.5 bg-gray-100/80 rounded-lg border border-gray-200" data-no-capture="true">
                         <template x-for="item in tabList" :key="item.key">
                             <button type="button" @click="setIndicator(item.key)"
-                                    :class="activeKey === item.key ? 'bg-[#12544F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-white/80'"
-                                    class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer">
-                                <span x-text="item.icon"></span>
+                                    :class="activeKey === item.key ? 'bg-[#12544F] text-white shadow-2xs font-bold' : 'text-gray-600 hover:text-gray-900 hover:bg-white/60 font-medium'"
+                                    class="px-2.5 py-1 text-[11px] rounded-md transition-all cursor-pointer">
                                 <span x-text="item.label"></span>
                             </button>
                         </template>
                     </div>
                 </div>
 
-                <!-- 3 Mini Stats Badges -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                    <div class="px-4 py-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-100/90 flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Rata-rata Realisasi</span>
-                            <div class="text-lg sm:text-xl font-black text-[#12544F] tabular-nums mt-0.5" x-text="stats.avg">--</div>
-                        </div>
-                        <span class="text-xs font-semibold text-emerald-700" x-text="currentMeta.satuan"></span>
-                    </div>
-                    <div class="px-4 py-2.5 rounded-2xl bg-teal-50/70 border border-teal-100/90 flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-800">Puncak Realisasi</span>
-                            <div class="text-lg sm:text-xl font-black text-teal-900 tabular-nums mt-0.5" x-text="stats.max">--</div>
-                        </div>
-                        <span class="text-xs font-semibold text-teal-700" x-text="stats.maxPeriode ? 'Bulan ' + stats.maxPeriode : currentMeta.satuan"></span>
-                    </div>
-                    <div class="px-4 py-2.5 rounded-2xl bg-amber-50/70 border border-amber-100/90 flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Target Anggaran</span>
-                            <div class="text-lg sm:text-xl font-black text-amber-900 tabular-nums mt-0.5" x-text="stats.target">--</div>
-                        </div>
-                        <span class="text-xs font-semibold text-amber-700" x-text="currentMeta.satuan"></span>
-                    </div>
-                </div>
-
-                <!-- Canvas Chart -->
-                <div class="relative w-full h-[290px] sm:h-[330px] pt-1">
+                <!-- Canvas Chart Ringkas (Compact Height) -->
+                <div class="relative w-full h-[185px] sm:h-[210px]">
                     <canvas id="dashboardTrendChart" class="w-full h-full block"></canvas>
                 </div>
             </div>
@@ -1142,20 +1122,20 @@
         const currentYear = {{ \Carbon\Carbon::parse($selectedDate ?? now())->year }};
 
         const indicatorMeta = {
-            'tbs_proses': { label: 'TBS Olah', fullLabel: 'Tren Bulanan TBS Olah (Ton) vs Target', icon: '🌿', satuan: 'Ton', key: 'tbs_bulanan', dec: 0 },
-            'oer': { label: 'OER', fullLabel: 'Tren Bulanan OER (Rendemen Minyak) vs Target', icon: '🛢️', satuan: '%', key: 'oer_bulanan', dec: 2 },
-            'ker': { label: 'KER', fullLabel: 'Tren Bulanan KER (Rendemen Kernel) vs Target', icon: '🌰', satuan: '%', key: 'ker_bulanan', dec: 2 },
-            'kapasitas': { label: 'Kapasitas', fullLabel: 'Tren Bulanan Kapasitas Olah vs Standar 90 TPH', icon: '⚙️', satuan: 'Ton/Jam', key: 'kapasitas_bulanan', dec: 2 },
-            'uf_commercial': { label: 'UF Commercial', fullLabel: 'Tren Bulanan UF Commercial vs Target', icon: '⚡', satuan: '%', key: 'uf_bulanan', dec: 2 },
-            'alb': { label: 'ALB', fullLabel: 'Tren Bulanan Kadar ALB vs Standar', icon: '🧪', satuan: '%', key: 'alb_bulanan', dec: 2 },
-            'oil_losses': { label: 'Oil Losses', fullLabel: 'Tren Bulanan Oil Losses vs Target Standar', icon: '💧', satuan: '%', key: 'oil_losses_bulanan', dec: 3 }
+            'tbs_proses': { label: 'TBS Olah', fullLabel: 'Tren Bulanan TBS Olah vs Target', satuan: 'Ton', key: 'tbs_bulanan', dec: 0 },
+            'oer': { label: 'OER', fullLabel: 'Tren Bulanan OER (Rendemen Minyak) vs Target', satuan: '%', key: 'oer_bulanan', dec: 2 },
+            'ker': { label: 'KER', fullLabel: 'Tren Bulanan KER (Rendemen Kernel) vs Target', satuan: '%', key: 'ker_bulanan', dec: 2 },
+            'kapasitas': { label: 'Kapasitas', fullLabel: 'Tren Bulanan Kapasitas Olah vs Standar 90 TPH', satuan: 'Ton/Jam', key: 'kapasitas_bulanan', dec: 2 },
+            'uf_commercial': { label: 'UF Commercial', fullLabel: 'Tren Bulanan UF Commercial vs Target', satuan: '%', key: 'uf_bulanan', dec: 2 },
+            'alb': { label: 'ALB', fullLabel: 'Tren Bulanan Kadar ALB vs Standar', satuan: '%', key: 'alb_bulanan', dec: 2 },
+            'oil_losses': { label: 'Oil Losses', fullLabel: 'Tren Bulanan Oil Losses vs Standar', satuan: '%', key: 'oil_losses_bulanan', dec: 3 }
         };
 
         window.dashboardChartComponent = function() {
             return {
                 activeKey: 'tbs_proses',
                 chartInstance: null,
-                tabList: Object.keys(indicatorMeta).map(k => ({ key: k, label: indicatorMeta[k].label, icon: indicatorMeta[k].icon })),
+                tabList: Object.keys(indicatorMeta).map(k => ({ key: k, label: indicatorMeta[k].label })),
                 get currentMeta() {
                     return indicatorMeta[this.activeKey] || indicatorMeta['tbs_proses'];
                 },
