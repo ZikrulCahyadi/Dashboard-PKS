@@ -144,8 +144,13 @@ class MillKpiService
             }
 
             $res = [];
-            for ($m = 1; $m <= 12; $m++) {
+            $maxBulan = $tanggal->month; // Batasi hanya sampai bulan laporan berjalan (hindari kolom total tahunan 473k)
+            for ($m = 1; $m <= $maxBulan; $m++) {
                 $pLabel = $bulanNama[$m];
+                if ($m === $maxBulan && !$tanggal->copy()->endOfMonth()->isSameDay($tanggal)) {
+                    $pLabel = $bulanNama[$m] . ' (s.d. ' . $tanggal->day . ')';
+                }
+
                 $t = $byMonth[$m] ?? null;
                 $nilai = ($t && $t->nilai !== null && $t->nilai !== '') ? (float)$t->nilai : null;
                 $ang = ($t && $t->anggaran) ? (float)$t->anggaran : null;
