@@ -39,12 +39,12 @@ export const Card: React.FC<CardProps> = ({ card, index }) => {
   const rawValue = interpolate(
     frame,
     [countStart, countStart + countDuration],
-    [0, card.nilai],
+    [0, card.nilai] as number[],
     {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     }
-  ) as number;
+  ) as unknown as number;
 
   const formattedValue = rawValue.toFixed(2).replace('.', ',');
 
