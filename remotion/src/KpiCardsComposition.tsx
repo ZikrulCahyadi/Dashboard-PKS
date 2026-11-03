@@ -74,7 +74,7 @@ export const KpiCardsComposition: React.FC<KpiCompositionProps> = ({
                 textTransform: 'uppercase',
               }}
             >
-              PKS LIMPAH SEJAHTERA • MILL PERFORMANCE
+              MILL PERFORMANCE
             </span>
           </div>
           <h1

@@ -3,7 +3,7 @@
     <div class="mb-6 flex justify-between items-center">
         <div>
             <h1 class="text-2xl font-bold text-gray-800">LAPORAN HARIAN PABRIK</h1>
-            <p class="text-gray-600">PKS Limpah Sejahtera - Tanggal: {{ $tanggal ?? '-' }}</p>
+            <p class="text-gray-600">Tanggal: {{ $tanggal ?? '-' }}</p>
         </div>
         <div>
             <form method="GET" class="flex space-x-2">

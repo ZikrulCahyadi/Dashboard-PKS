@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="Permissions-Policy" content="clipboard-write=(self)">
-    <title>{{ config('app.name', 'Mill Performance') }}</title>
+    <title>{{ \App\Models\AppSetting::getAppName() }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
@@ -180,7 +180,7 @@
           isNativeFs: !!document.fullscreenElement,
           dropUtama: {{ request()->routeIs('dashboard*', 'lph*') ? 'true' : "(localStorage.getItem('sb_utama') !== null ? localStorage.getItem('sb_utama') === 'true' : true)" }},
           dropAnalisis: {{ request()->routeIs('rendemen*', 'sebaran*', 'mutu*', 'penerimaan*', 'pengiriman*', 'biaya*') ? 'true' : "(localStorage.getItem('sb_analisis') !== null ? localStorage.getItem('sb_analisis') === 'true' : true)" }},
-          dropPengaturan: {{ request()->routeIs('upload*', 'pengguna*') ? 'true' : "(localStorage.getItem('sb_pengaturan') !== null ? localStorage.getItem('sb_pengaturan') === 'true' : true)" }}
+          dropPengaturan: {{ request()->routeIs('upload*', 'pengguna*', 'pengaturan*') ? 'true' : "(localStorage.getItem('sb_pengaturan') !== null ? localStorage.getItem('sb_pengaturan') === 'true' : true)" }}
       }"
       x-init="
           $watch('dropUtama', v => localStorage.setItem('sb_utama', v));
@@ -218,11 +218,11 @@
         {{-- Logo --}}
         <div class="h-[76px] flex items-center gap-3.5 px-5 shrink-0 border-b border-white/10">
             <div class="inline-flex items-center justify-center p-0.5 bg-white border border-white/40 shadow-xs shrink-0 rounded-none">
-                <img src="{{ asset('images/fr-logo.png') }}" alt="FR Logo" class="h-12 w-auto object-contain block" />
+                <img src="{{ \App\Models\AppSetting::getLogoUrl() }}" alt="Logo" class="h-12 w-auto object-contain block max-h-12 max-w-16" style="max-height: 48px; max-width: 64px; object-fit: contain;" />
             </div>
             <div class="min-w-0">
-                <p class="text-[15px] font-extrabold text-white truncate leading-tight tracking-tight">Mill Performance</p>
-                <p class="text-[10.5px] font-semibold truncate mt-0.5 tracking-wider text-emerald-200/90">PKS Limpah Sejahtera</p>
+                <p class="text-[15px] font-extrabold text-white truncate leading-tight tracking-tight">{{ \App\Models\AppSetting::getAppName() }}</p>
+                
             </div>
         </div>
 
@@ -348,6 +348,12 @@
                     <a href="{{ route('pengguna') }}" class="sb-link {{ request()->routeIs('pengguna*') ? 'on' : '' }}">
                         <svg class="ico w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                         Pengguna
+                    </a>
+
+                    <!-- 9. Manajemen Web -->
+                    <a href="{{ route('pengaturan.web') }}" class="sb-link {{ request()->routeIs('pengaturan.web*') ? 'on' : '' }}">
+                        <svg class="ico w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span class="flex-1">Manajemen Web</span>
                     </a>
                 </div>
             </div>

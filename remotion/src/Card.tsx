@@ -44,7 +44,7 @@ export const Card: React.FC<CardProps> = ({ card, index }) => {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     }
-  );
+  ) as number;
 
   const formattedValue = rawValue.toFixed(2).replace('.', ',');
 

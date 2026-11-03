@@ -104,54 +104,40 @@
                 @endforeach
             </div>
 
-            <!-- 3. GRAFIK PENGIRIMAN HARIAN TERPISAH PER PRODUK (1 PRODUK 1 GRAFIK) -->
-            <div class="space-y-5">
-                <!-- 1. Grafik Pengiriman CPO -->
-                <div class="bg-white p-5 rounded-xl border border-gray-200/80 shadow-sm flex flex-col justify-between">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
-                        <div>
-                            <h3 class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#12544F]"></span>
-                                Tren Pengiriman Harian: CPO (Ton)
-                            </h3>
-                            <p class="text-[11px] text-gray-400 mt-0.5">Volume pengiriman Crude Palm Oil (CPO) per tanggal olah</p>
-                        </div>
+            <!-- 3. GRAFIK PENGIRIMAN HARIAN DENGAN TAB FILTER PRODUK (OPSI A) -->
+            <div class="bg-white p-5 rounded-xl border border-gray-200/80 shadow-sm" id="container-grafik-kirim">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-4 border-b border-gray-100">
+                    <div>
+                        <h3 class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2">
+                            <span id="dotProdukAktif" class="w-2.5 h-2.5 rounded-full bg-[#12544F]"></span>
+                            <span id="judulGrafikKirim">Tren Pengiriman Harian: Semua Produk</span>
+                        </h3>
+                        <p id="subJudulGrafikKirim" class="text-[11px] text-gray-400 mt-0.5">Komposisi volume pengiriman per tanggal olah (Ton)</p>
                     </div>
-                    <div class="relative w-full h-64 min-w-0">
-                        <canvas id="chartKirimCpo"></canvas>
+
+                    <!-- Tab Filter Produk -->
+                    <div class="flex items-center gap-1.5 p-1 bg-gray-100/90 rounded-lg self-start sm:self-auto border border-gray-200/60" data-no-capture="true">
+                        <button type="button" onclick="switchKirimTab('SEMUA')" id="tab-kirim-SEMUA"
+                                class="tab-kirim-btn px-3 py-1.5 text-xs font-bold rounded-md transition-all shadow-xs bg-[#12544F] text-white">
+                            Semua Produk
+                        </button>
+                        <button type="button" onclick="switchKirimTab('CPO')" id="tab-kirim-CPO"
+                                class="tab-kirim-btn px-3 py-1.5 text-xs font-semibold rounded-md transition-all text-gray-600 hover:text-gray-900 hover:bg-white/80">
+                            CPO
+                        </button>
+                        <button type="button" onclick="switchKirimTab('PK')" id="tab-kirim-PK"
+                                class="tab-kirim-btn px-3 py-1.5 text-xs font-semibold rounded-md transition-all text-gray-600 hover:text-gray-900 hover:bg-white/80">
+                            Palm Kernel
+                        </button>
+                        <button type="button" onclick="switchKirimTab('CANGKANG')" id="tab-kirim-CANGKANG"
+                                class="tab-kirim-btn px-3 py-1.5 text-xs font-semibold rounded-md transition-all text-gray-600 hover:text-gray-900 hover:bg-white/80">
+                            Cangkang
+                        </button>
                     </div>
                 </div>
 
-                <!-- 2. Grafik Pengiriman Palm Kernel (PK) -->
-                <div class="bg-white p-5 rounded-xl border border-gray-200/80 shadow-sm flex flex-col justify-between">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
-                        <div>
-                            <h3 class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#0284c7]"></span>
-                                Tren Pengiriman Harian: Palm Kernel (Ton)
-                            </h3>
-                            <p class="text-[11px] text-gray-400 mt-0.5">Volume pengiriman Palm Kernel (PK) per tanggal olah</p>
-                        </div>
-                    </div>
-                    <div class="relative w-full h-64 min-w-0">
-                        <canvas id="chartKirimPk"></canvas>
-                    </div>
-                </div>
-
-                <!-- 3. Grafik Pengiriman Cangkang -->
-                <div class="bg-white p-5 rounded-xl border border-gray-200/80 shadow-sm flex flex-col justify-between">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
-                        <div>
-                            <h3 class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>
-                                Tren Pengiriman Harian: Cangkang (Ton)
-                            </h3>
-                            <p class="text-[11px] text-gray-400 mt-0.5">Volume pengiriman produk sampingan (by-product) cangkang per tanggal olah</p>
-                        </div>
-                    </div>
-                    <div class="relative w-full h-60 min-w-0">
-                        <canvas id="chartKirimCangkang"></canvas>
-                    </div>
+                <div class="relative w-full h-72 sm:h-80 min-w-0">
+                    <canvas id="chartKirimSingle"></canvas>
                 </div>
             </div>
 
@@ -366,24 +352,143 @@
     <!-- Script Chart.js Pengiriman -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        let chartCpoInstance = null;
-        let chartPkInstance = null;
-        let chartCangkangInstance = null;
+        let chartKirimInstance = null;
+        let activeKirimTab = 'SEMUA';
         const chartLabels = @json($chartLabels);
         const chartSeries = @json($chartSeries);
 
-        function renderPengirimanCharts() {
-            try {
-                const commonBarOptions = {
+        const tabConfig = {
+            'SEMUA': {
+                title: 'Tren Pengiriman Harian: Semua Produk',
+                subtitle: 'Komposisi volume pengiriman per tanggal olah (Ton)',
+                dotColor: '#12544F',
+                datasets: [
+                    {
+                        label: 'CPO',
+                        data: chartSeries['CPO'] || [],
+                        backgroundColor: '#12544F',
+                        borderRadius: 3,
+                        stack: 'kirim'
+                    },
+                    {
+                        label: 'Palm Kernel',
+                        data: chartSeries['PK'] || [],
+                        backgroundColor: '#0284c7',
+                        borderRadius: 3,
+                        stack: 'kirim'
+                    },
+                    {
+                        label: 'Cangkang',
+                        data: chartSeries['CANGKANG'] || [],
+                        backgroundColor: '#d97706',
+                        borderRadius: 3,
+                        stack: 'kirim'
+                    }
+                ],
+                showLegend: true
+            },
+            'CPO': {
+                title: 'Tren Pengiriman Harian: CPO (Ton)',
+                subtitle: 'Volume pengiriman Crude Palm Oil (CPO) per tanggal olah',
+                dotColor: '#12544F',
+                datasets: [
+                    {
+                        label: 'CPO',
+                        data: chartSeries['CPO'] || [],
+                        backgroundColor: '#12544F',
+                        borderRadius: 4,
+                        maxBarThickness: 32
+                    }
+                ],
+                showLegend: false
+            },
+            'PK': {
+                title: 'Tren Pengiriman Harian: Palm Kernel (Ton)',
+                subtitle: 'Volume pengiriman Palm Kernel (PK) per tanggal olah',
+                dotColor: '#0284c7',
+                datasets: [
+                    {
+                        label: 'Palm Kernel',
+                        data: chartSeries['PK'] || [],
+                        backgroundColor: '#0284c7',
+                        borderRadius: 4,
+                        maxBarThickness: 32
+                    }
+                ],
+                showLegend: false
+            },
+            'CANGKANG': {
+                title: 'Tren Pengiriman Harian: Cangkang (Ton)',
+                subtitle: 'Volume pengiriman produk sampingan (by-product) cangkang per tanggal olah',
+                dotColor: '#d97706',
+                datasets: [
+                    {
+                        label: 'Cangkang',
+                        data: chartSeries['CANGKANG'] || [],
+                        backgroundColor: '#d97706',
+                        borderRadius: 4,
+                        maxBarThickness: 32
+                    }
+                ],
+                showLegend: false
+            }
+        };
+
+        function renderSingleKirimChart(tabKey) {
+            const ctx = document.getElementById('chartKirimSingle');
+            if (!ctx) return;
+
+            const cfg = tabConfig[tabKey] || tabConfig['SEMUA'];
+
+            // Update title, subtitle, and dot
+            const titleEl = document.getElementById('judulGrafikKirim');
+            const subTitleEl = document.getElementById('subJudulGrafikKirim');
+            const dotEl = document.getElementById('dotProdukAktif');
+            if (titleEl) titleEl.textContent = cfg.title;
+            if (subTitleEl) subTitleEl.textContent = cfg.subtitle;
+            if (dotEl) dotEl.style.backgroundColor = cfg.dotColor;
+
+            if (chartKirimInstance) {
+                chartKirimInstance.destroy();
+            }
+
+            chartKirimInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: chartLabels,
+                    datasets: cfg.datasets
+                },
+                options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { display: false },
+                        legend: {
+                            display: cfg.showLegend,
+                            position: 'top',
+                            align: 'end',
+                            labels: {
+                                boxWidth: 12,
+                                boxHeight: 12,
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                font: { size: 11, weight: 'bold' }
+                            }
+                        },
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
                                     const v = context.parsed.y || 0;
                                     return ' ' + context.dataset.label + ': ' + v.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Ton';
+                                },
+                                footer: function(tooltipItems) {
+                                    if (tabKey === 'SEMUA') {
+                                        let total = 0;
+                                        tooltipItems.forEach(item => {
+                                            total += item.parsed.y || 0;
+                                        });
+                                        return 'Total: ' + total.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Ton';
+                                    }
+                                    return '';
                                 }
                             }
                         }
@@ -391,6 +496,7 @@
                     scales: {
                         y: {
                             beginAtZero: true,
+                            stacked: (tabKey === 'SEMUA'),
                             ticks: {
                                 callback: function(v) { return v.toLocaleString('id-ID') + ' Ton'; },
                                 font: { size: 10 }
@@ -398,92 +504,38 @@
                             grid: { color: '#f1f5f9' }
                         },
                         x: {
+                            stacked: (tabKey === 'SEMUA'),
                             ticks: { font: { size: 10 }, maxRotation: 45, minRotation: 45 },
                             grid: { display: false }
                         }
                     }
-                };
-
-                // 1. Chart CPO
-                const ctxCpo = document.getElementById('chartKirimCpo');
-                if (ctxCpo) {
-                    const cpoValues = chartSeries['CPO'] || [];
-                    if (chartCpoInstance) chartCpoInstance.destroy();
-
-                    chartCpoInstance = new Chart(ctxCpo, {
-                        type: 'bar',
-                        data: {
-                            labels: chartLabels,
-                            datasets: [{
-                                label: 'Pengiriman CPO',
-                                data: cpoValues,
-                                backgroundColor: '#12544F',
-                                borderRadius: 4,
-                                maxBarThickness: 28
-                            }]
-                        },
-                        options: commonBarOptions
-                    });
                 }
+            });
+        }
 
-                // 2. Chart Palm Kernel
-                const ctxPk = document.getElementById('chartKirimPk');
-                if (ctxPk) {
-                    const pkValues = chartSeries['PK'] || [];
-                    if (chartPkInstance) chartPkInstance.destroy();
-
-                    chartPkInstance = new Chart(ctxPk, {
-                        type: 'bar',
-                        data: {
-                            labels: chartLabels,
-                            datasets: [{
-                                label: 'Pengiriman PK',
-                                data: pkValues,
-                                backgroundColor: '#0284c7',
-                                borderRadius: 4,
-                                maxBarThickness: 28
-                            }]
-                        },
-                        options: commonBarOptions
-                    });
-                }
-
-                // 3. Chart Cangkang
-                const ctxCangkang = document.getElementById('chartKirimCangkang');
-                if (ctxCangkang) {
-                    const cangkangValues = chartSeries['CANGKANG'] || [];
-                    if (chartCangkangInstance) chartCangkangInstance.destroy();
-
-                    chartCangkangInstance = new Chart(ctxCangkang, {
-                        type: 'bar',
-                        data: {
-                            labels: chartLabels,
-                            datasets: [{
-                                label: 'Pengiriman Cangkang',
-                                data: cangkangValues,
-                                backgroundColor: '#d97706',
-                                borderRadius: 4,
-                                maxBarThickness: 28
-                            }]
-                        },
-                        options: commonBarOptions
-                    });
-                }
-            } catch (err) {
-                console.error('Gagal memuat grafik pengiriman:', err);
+        function switchKirimTab(tabKey) {
+            activeKirimTab = tabKey;
+            
+            // Update button styles
+            document.querySelectorAll('.tab-kirim-btn').forEach(btn => {
+                btn.className = 'tab-kirim-btn px-3 py-1.5 text-xs font-semibold rounded-md transition-all text-gray-600 hover:text-gray-900 hover:bg-white/80';
+            });
+            const activeBtn = document.getElementById('tab-kirim-' + tabKey);
+            if (activeBtn) {
+                activeBtn.className = 'tab-kirim-btn px-3 py-1.5 text-xs font-bold rounded-md transition-all shadow-xs bg-[#12544F] text-white';
             }
+
+            renderSingleKirimChart(tabKey);
         }
 
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', renderPengirimanCharts);
+            document.addEventListener('DOMContentLoaded', () => renderSingleKirimChart(activeKirimTab));
         } else {
-            renderPengirimanCharts();
+            renderSingleKirimChart(activeKirimTab);
         }
 
         window.addEventListener('resize', () => {
-            if (chartCpoInstance) chartCpoInstance.resize();
-            if (chartPkInstance) chartPkInstance.resize();
-            if (chartCangkangInstance) chartCangkangInstance.resize();
+            if (chartKirimInstance) chartKirimInstance.resize();
         });
     </script>
 </x-app-layout>

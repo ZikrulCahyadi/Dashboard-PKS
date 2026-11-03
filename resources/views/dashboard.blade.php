@@ -62,38 +62,42 @@
             <!-- Define SVG Gradients once -->
             
 
-            {{-- ── Period Title Banner ── --}}
-            <div id="period-banner" class="banner-card rounded-2xl overflow-hidden shadow-md relative" style="background: linear-gradient(120deg, #12544F 0%, #1e7a73 50%, #0d3e3a 100%); background-size: 200% 200%;">
-                <div class="px-5 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 relative">
-                    {{-- Decorative circles with gentle ambient float --}}
-                    <div class="banner-orb-1" style="position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,0.06);pointer-events:none;"></div>
-                    <div class="banner-orb-2" style="position:absolute;bottom:-30px;left:35%;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.04);pointer-events:none;"></div>
+            {{-- ── Period Title Banner with PKS Mill Background ── --}}
+            <div id="period-banner" class="banner-card rounded-2xl overflow-hidden shadow-md relative" style="background: linear-gradient(120deg, #12544F 0%, #175d57 45%, #0e443f 100%);">
+                {{-- Mill Background Image positioned at right with smooth fade --}}
+                <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none">
+                    <img src="{{ asset('images/banner-pks.jpg') }}" alt="PKS Mill" 
+                         class="absolute right-0 top-0 h-full w-auto min-w-[55%] max-w-[85%] object-cover object-right opacity-35 mix-blend-luminosity" />
+                    {{-- Smooth gradient blend from solid dark green on the left to image on the right --}}
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#12544F] via-[#12544F]/85 to-transparent"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#0e443f]/60 via-transparent to-transparent"></div>
+                </div>
 
-                    {{-- Left: Title --}}
-                    <div style="position:relative;z-index:1;">
-                        <p style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(167,243,208,0.9);margin-bottom:4px;">Periode Laporan</p>
-                        <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight">{{ $data['title'] }}</h2>
-                        <div class="flex items-center flex-wrap gap-2 mt-1">
-                            <p class="text-xs" style="color:rgba(255,255,255,0.85);font-weight:500;">PKS Limpah Sejahtera </p>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-200 text-[10.5px] font-medium border border-white/15">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                <div class="px-5 sm:px-7 py-4.5 sm:py-5 flex items-center justify-between gap-4 relative z-10">
+                    {{-- Left: Title & Subtitle --}}
+                    <div>
+                        <p style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(167,243,208,0.92);margin-bottom:3px;">Periode Laporan</p>
+                        <h2 class="text-xl sm:text-2xl lg:text-[26px] font-black text-white tracking-tight leading-tight">{{ $data['title'] }}</h2>
+                        <div class="flex items-center flex-wrap gap-2.5 mt-1.5">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 text-[11px] font-semibold border border-emerald-400/30 backdrop-blur-xs">
+                                <svg class="w-3.5 h-3.5 text-emerald-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                                 <span>Data Terverifikasi</span>
                             </span>
                         </div>
                     </div>
-
-
                 </div>
             </div>
 
-            <!-- Cards Row -->
-            <div class="flex justify-between items-end">
-                <div class="section-label">
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Ringkasan 9 KPI</span>
+            <!-- Cards Row Header -->
+            <div class="flex justify-between items-center pt-1">
+                <div class="flex items-center gap-2">
+                    <span class="w-1.5 h-4.5 bg-[#12544F] rounded-full"></span>
+                    <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">Ringkasan 9 KPI</span>
                 </div>
-                <button type="button" @click.stop="copyElement('kartu-grid', 'Kartu Tersalin', $event)" data-no-capture="true" class="btn-micro text-xs font-bold text-[#12544F] bg-green-50 hover:bg-green-100 border border-green-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1 focus:outline-none shadow-xs">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                    Salin Kartu
+                <button type="button" @click.stop="copyElement('kartu-grid', 'Kartu Tersalin', $event)" data-no-capture="true" 
+                        class="btn-micro text-xs font-bold text-[#12544F] bg-white hover:bg-emerald-50 border border-emerald-200/80 px-3.5 py-1.5 rounded-lg transition duration-150 flex items-center gap-1.5 focus:outline-none shadow-xs cursor-pointer">
+                    <svg class="w-4 h-4 text-[#12544F]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    <span>Salin Kartu</span>
                 </button>
             </div>
             <!-- Mulai Kartu Grid Pembungkus -->
@@ -277,6 +281,16 @@
                 .capturing .kpi-table-banner-waves {
                     display: none !important;
                 }
+                .capturing .kpi-real-val {
+                    overflow: visible !important;
+                    line-height: 1.25 !important;
+                    padding-top: 4px !important;
+                    padding-bottom: 4px !important;
+                }
+                .capturing .kpi-header-title {
+                    overflow: visible !important;
+                    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+                }
 
                 @media (prefers-reduced-motion: reduce) {
                     .banner-card,
@@ -296,7 +310,7 @@
                     }
                 }
             </style>
-            <div id="kartu-grid" class="relative">
+            <div id="kartu-grid" class="relative p-2.5 sm:p-3.5 rounded-2xl bg-[#F0F7F4]">
                 <svg style="width:0;height:0;position:absolute;" aria-hidden="true" focusable="false">
                   <defs>
                     <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -336,15 +350,15 @@
 
                             'kapasitas' => '<svg class="kpi-icon-svg w-11 h-11 sm:w-13 sm:h-13 xl:w-15 xl:h-15 shrink-0" viewBox="0 0 48 48"><circle cx="39" cy="5" r="3" fill="#cbd5e1"/><circle cx="44" cy="2.5" r="2" fill="#e2e8f0"/><path d="M6 42V26l10-6v6l10-6v6l10-6V10h6v32z" fill="#64748b"/><rect x="35" y="10" width="8" height="2.5" fill="#334155"/><g fill="#fde68a"><rect x="10" y="32" width="5" height="5" rx="0.5"/><rect x="19" y="32" width="5" height="5" rx="0.5"/><rect x="28" y="32" width="5" height="5" rx="0.5"/></g><rect x="36" y="32" width="6" height="10" fill="#334155"/><rect x="4" y="42" width="42" height="2.5" rx="1.2" fill="#334155"/></svg>',
 
-                            'biaya' => '<svg class="kpi-icon-svg w-11 h-11 sm:w-13 sm:h-13 xl:w-15 xl:h-15 shrink-0" viewBox="0 0 48 48"><g stroke="#b45309" stroke-width="0.8"><path d="M10 32v5c0 3.2 6.3 5.8 14 5.8s14-2.6 14-5.8v-5z" fill="#b45309"/><ellipse cx="24" cy="32" rx="14" ry="5.5" fill="url(#iconGold)"/><path d="M10 24v5c0 3.2 6.3 5.8 14 5.8s14-2.6 14-5.8v-5z" fill="#b45309"/><ellipse cx="24" cy="24" rx="14" ry="5.5" fill="url(#iconGold)"/><path d="M10 16v5c0 3.2 6.3 5.8 14 5.8s14-2.6 14-5.8v-5z" fill="#b45309"/><ellipse cx="24" cy="16" rx="14" ry="5.5" fill="url(#iconGold)"/></g><text x="24" y="18.2" font-size="7" font-weight="800" fill="#78350f" text-anchor="middle" font-family="Arial,sans-serif">Rp</text></svg>',
+                            'biaya' => '<svg class="kpi-icon-svg w-11 h-11 sm:w-13 sm:h-13 xl:w-15 xl:h-15 shrink-0" viewBox="0 0 48 48"><defs><linearGradient id="iconGold-biaya" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><g stroke="#b45309" stroke-width="0.8"><path d="M10 32v5c0 3.2 6.3 5.8 14 5.8s14-2.6 14-5.8v-5z" fill="#b45309"/><ellipse cx="24" cy="32" rx="14" ry="5.5" fill="url(#iconGold-biaya)"/><path d="M10 24v5c0 3.2 6.3 5.8 14 5.8s14-2.6 14-5.8v-5z" fill="#b45309"/><ellipse cx="24" cy="24" rx="14" ry="5.5" fill="url(#iconGold-biaya)"/><path d="M10 16v5c0 3.2 6.3 5.8 14 5.8s14-2.6 14-5.8v-5z" fill="#b45309"/><ellipse cx="24" cy="16" rx="14" ry="5.5" fill="url(#iconGold-biaya)"/></g><text x="24" y="18.2" font-size="7" font-weight="800" fill="#78350f" text-anchor="middle" font-family="Arial,sans-serif">Rp</text></svg>',
 
-                            'uf_commercial' => '<svg class="kpi-icon-svg w-11 h-11 sm:w-13 sm:h-13 xl:w-15 xl:h-15 shrink-0" viewBox="0 0 48 48"><g fill="url(#iconGreen)"><rect x="6" y="29" width="7.5" height="12" rx="1.5"/><rect x="16" y="21" width="7.5" height="20" rx="1.5"/><rect x="26" y="13" width="7.5" height="28" rx="1.5"/><rect x="36" y="5" width="7.5" height="36" rx="1.5"/></g><rect x="4" y="42" width="41" height="2.5" rx="1.2" fill="#14532d"/></svg>',
+                            'uf_commercial' => '<svg class="kpi-icon-svg w-11 h-11 sm:w-13 sm:h-13 xl:w-15 xl:h-15 shrink-0" viewBox="0 0 48 48"><defs><linearGradient id="iconGreen-uf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/></linearGradient></defs><g fill="url(#iconGreen-uf)"><rect x="6" y="29" width="7.5" height="12" rx="1.5"/><rect x="16" y="21" width="7.5" height="20" rx="1.5"/><rect x="26" y="13" width="7.5" height="28" rx="1.5"/><rect x="36" y="5" width="7.5" height="36" rx="1.5"/></g><rect x="4" y="42" width="41" height="2.5" rx="1.2" fill="#14532d"/></svg>',
 
-                            'oer', 'oil_losses' => '<svg class="kpi-icon-svg w-11 h-11 sm:w-13 sm:h-13 xl:w-15 xl:h-15 shrink-0" viewBox="0 0 48 48"><path d="M24 4C24 4 9 20 9 31a15 15 0 0 0 30 0C39 20 24 4 24 4z" fill="url(#iconGold)" stroke="#d97706" stroke-width="1"/><path d="M16 31a8 8 0 0 0 5 7" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/></svg>',
+                            'oer', 'oil_losses' => '<svg class="kpi-icon-svg w-11 h-11 sm:w-13 sm:h-13 xl:w-15 xl:h-15 shrink-0" viewBox="0 0 48 48"><defs><linearGradient id="iconGold-' . $key . '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><path d="M24 4C24 4 9 20 9 31a15 15 0 0 0 30 0C39 20 24 4 24 4z" fill="url(#iconGold-' . $key . ')" stroke="#d97706" stroke-width="1"/><path d="M16 31a8 8 0 0 0 5 7" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/></svg>',
 
                             'ker', 'kernel_losses' => '<svg class="kpi-icon-svg w-11 h-11 sm:w-13 sm:h-13 xl:w-15 xl:h-15 shrink-0" viewBox="0 0 48 48"><g transform="rotate(-15 24 24)"><ellipse cx="24" cy="24" rx="18" ry="19" fill="#6c3b1e" stroke="#4a2508" stroke-width="1"/><ellipse cx="24" cy="24" rx="13.5" ry="14.5" fill="#fdf8eb"/><circle cx="24" cy="24" r="4.5" fill="#6c3b1e"/></g></svg>',
 
-                            'alb' => '<svg class="kpi-icon-svg w-11 h-11 sm:w-13 sm:h-13 xl:w-15 xl:h-15 shrink-0" viewBox="0 0 48 48"><path d="M13.4 29H34.6L40 38a3 3 0 0 1-2.6 4.5H10.6A3 3 0 0 1 8 38z" fill="url(#iconBlue)"/><circle cx="19" cy="36" r="2" fill="#fff" opacity=".75"/><circle cx="27" cy="33" r="1.5" fill="#fff" opacity=".75"/><path d="M20 5v13L8 38a3 3 0 0 0 2.6 4.5h26.8A3 3 0 0 0 40 38L28 18V5" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 5h14" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/></svg>',
+                            'alb' => '<svg class="kpi-icon-svg w-11 h-11 sm:w-13 sm:h-13 xl:w-15 xl:h-15 shrink-0" viewBox="0 0 48 48"><defs><linearGradient id="iconBlue-alb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><path d="M13.4 29H34.6L40 38a3 3 0 0 1-2.6 4.5H10.6A3 3 0 0 1 8 38z" fill="url(#iconBlue-alb)"/><circle cx="19" cy="36" r="2" fill="#fff" opacity=".75"/><circle cx="27" cy="33" r="1.5" fill="#fff" opacity=".75"/><path d="M20 5v13L8 38a3 3 0 0 0 2.6 4.5h26.8A3 3 0 0 0 40 38L28 18V5" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 5h14" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/></svg>',
 
                             default => '<svg class="kpi-icon-svg w-11 h-11 sm:w-13 sm:h-13 xl:w-15 xl:h-15 shrink-0 text-gray-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 20h9v2H3V2h2v16h7zm2-10h4v8h-4v-8zm-5 4h4v4H9v-4zm-5-6h4v10H4V8z"/></svg>',
                         };
@@ -408,7 +422,7 @@
                                 <span class="kpi-header-satuan text-[11px] sm:text-xs font-semibold text-[#8fa0b5]">
                                     {{ $ind['satuan'] }}
                                 </span>
-                                <button type="button" @click.stop="copyElement('card-{{ $key }}', 'Kartu Tersalin', $event)" 
+                                <button type="button" @click.stop="copyElement('card-{{ $key }}', 'Kartu Tersalin', $event)"
                                         class="text-[#94a3b8] hover:text-[#059669] transition duration-150 p-1 rounded hover:bg-emerald-50 focus:outline-none cursor-pointer" title="Salin Kartu">
                                     <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
@@ -423,11 +437,11 @@
                                 {!! $icon !!}
                             </div>
                             <div class="text-right flex-1 min-w-0">
-                                <span class="kpi-real-label text-[9.5px] sm:text-[10px] xl:text-[10.5px] uppercase font-bold text-[#94a3b8] tracking-wider block mb-0.5">REALISASI</span>
+                                <span class="kpi-real-label text-[9.5px] sm:text-[10px] xl:text-[10.5px] uppercase font-bold text-[#94a3b8] tracking-wider block mb-1.5">REALISASI</span>
                                 @if ($key === 'biaya' && $realisasi === null)
-                                    <span class="text-xs text-amber-700 font-semibold px-2 py-1 bg-amber-50 rounded-md border border-amber-200 inline-block">Menunggu MRP</span>
+                                    <span class="text-xs text-amber-700 font-semibold px-2.5 py-0.5 bg-amber-50 rounded-md border border-amber-200 inline-block mt-0.5">Menunggu MRP</span>
                                 @else
-                                    <span class="kpi-real-val count-up text-2xl sm:text-[28px] lg:text-[26px] xl:text-[32px] 2xl:text-4xl font-extrabold text-[#0d4a44] tabular-nums tracking-tight leading-none block whitespace-nowrap overflow-hidden text-ellipsis"
+                                    <span class="kpi-real-val count-up text-2xl sm:text-[28px] lg:text-[26px] xl:text-[32px] 2xl:text-4xl font-extrabold text-[#0d4a44] tabular-nums tracking-tight leading-tight block whitespace-nowrap overflow-visible py-0.5"
                                           data-final="{{ $formattedReal }}">
                                         {{ $formattedReal }}
                                     </span>
@@ -439,11 +453,19 @@
                         <div class="kpi-gauge-box mt-auto relative w-full flex justify-center items-end z-10 h-[60px] sm:h-[66px] xl:h-[72px]">
                             @if ($key !== 'biaya' || $realisasi !== null)
                                 <svg viewBox="0 0 120 68" class="w-full h-full absolute inset-0 z-10" preserveAspectRatio="xMidYMid meet">
+                                    <defs>
+                                        <linearGradient id="gaugeGrad-{{ $key }}" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#f59e0b" />
+                                            <stop offset="28%" stop-color="#eab308" />
+                                            <stop offset="62%" stop-color="#10b981" />
+                                            <stop offset="100%" stop-color="#047857" />
+                                        </linearGradient>
+                                    </defs>
                                     <!-- Background arc -->
                                     <path d="M 12 60 A 48 48 0 0 1 108 60" fill="none" stroke="#e8f2ee" stroke-width="10" stroke-linecap="round" />
                                     <!-- Value arc (Gradient) -->
                                     <path class="gauge-arc" data-target-offset="{{ $dashoffset }}" data-total-len="150.8"
-                                          d="M 12 60 A 48 48 0 0 1 108 60" fill="none" stroke="url(#gaugeGradient)" stroke-width="10" stroke-linecap="round"
+                                          d="M 12 60 A 48 48 0 0 1 108 60" fill="none" stroke="url(#gaugeGrad-{{ $key }})" stroke-width="10" stroke-linecap="round"
                                           stroke-dasharray="150.8" stroke-dashoffset="{{ $dashoffset }}" />
                                 </svg>
                                 <!-- Achievement Text inside gauge -->
@@ -455,6 +477,56 @@
                         </div>
                     </div>
                 @endforeach
+                </div>
+            </div>
+
+            <!-- Section Label: Tren Performa Bulanan -->
+            <div class="flex justify-between items-center pt-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-1.5 h-4.5 bg-[#12544F] rounded-full"></span>
+                    <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">Tren Performa Bulanan</span>
+                </div>
+                <button type="button" @click.stop="copyElement('kartu-grafik-kpi', 'Grafik Tersalin', $event)" data-no-capture="true" class="btn-micro text-xs font-bold text-[#12544F] bg-white hover:bg-emerald-50 border border-emerald-200/80 px-3.5 py-1.5 rounded-lg transition duration-150 flex items-center gap-1.5 focus:outline-none shadow-xs cursor-pointer">
+                    <svg class="w-4 h-4 text-[#12544F]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    <span>Salin Grafik</span>
+                </button>
+            </div>
+
+            <!-- Kartu Grafik KPI Ringkas & Elegan -->
+            <div id="kartu-grafik-kpi" class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-gray-200/80 space-y-3" x-data="dashboardChartComponent()">
+                <!-- Header: Judul & Pill Switcher -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2.5 border-b border-gray-100">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-1.5 h-4 rounded-full bg-[#12544F]"></span>
+                            <h3 class="text-sm sm:text-base font-bold text-gray-900 tracking-tight" x-text="currentMeta.fullLabel">
+                                Tren Bulanan TBS Olah vs Target
+                            </h3>
+                        </div>
+                        <p class="text-[11px] text-gray-500 mt-0.5">
+                            Rata-rata: <span class="font-bold text-gray-700" x-text="stats.avg + ' ' + currentMeta.satuan">--</span>
+                            <span class="mx-1.5 text-gray-300">•</span>
+                            Puncak: <span class="font-bold text-emerald-700" x-text="stats.max + ' ' + currentMeta.satuan + (stats.maxPeriode ? ' (' + stats.maxPeriode + ')' : '')">--</span>
+                            <span class="mx-1.5 text-gray-300">•</span>
+                            Target: <span class="font-bold text-amber-700" x-text="stats.target + ' ' + currentMeta.satuan">--</span>
+                        </p>
+                    </div>
+
+                    <!-- Clean Corporate Pills (No Emojis) -->
+                    <div class="flex items-center flex-wrap gap-1 p-0.5 bg-gray-100/80 rounded-lg border border-gray-200" data-no-capture="true">
+                        <template x-for="item in tabList" :key="item.key">
+                            <button type="button" @click="setIndicator(item.key)"
+                                    :class="activeKey === item.key ? 'bg-[#12544F] text-white shadow-2xs font-bold' : 'text-gray-600 hover:text-gray-900 hover:bg-white/60 font-medium'"
+                                    class="px-2.5 py-1 text-[11px] rounded-md transition-all cursor-pointer">
+                                <span x-text="item.label"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Canvas Chart Ringkas (Compact Height) -->
+                <div style="position: relative; width: 100%; height: 320px; overflow: hidden;">
+                    <canvas id="dashboardTrendChart"></canvas>
                 </div>
             </div>
 
@@ -657,7 +729,10 @@
                 skipFonts: true,
                 cacheBust: true,
                 pixelRatio: 2,
-                backgroundColor: '#ffffff',
+                backgroundColor: '#F0F7F4',
+                style: {
+                    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+                },
                 filter: n => !(n.dataset && n.dataset.noCapture !== undefined)
             };
 
@@ -695,7 +770,7 @@
                     if (h2c) {
                         const canvas = await h2c(targetNode, {
                             scale: 2,
-                            backgroundColor: '#ffffff',
+                            backgroundColor: '#F0F7F4',
                             ignoreElements: el => el.dataset && el.dataset.noCapture !== undefined,
                             useCORS: true,
                             logging: false
@@ -1042,12 +1117,220 @@
                 }, i * 30);
             });
         });
+
+        // ── Dashboard Trend Chart Component ──
+        const rawCharts = @json($data['charts'] ?? []);
+        const currentYear = {{ \Carbon\Carbon::parse($selectedDate ?? now())->year }};
+
+        const indicatorMeta = {
+            'tbs_proses': { label: 'TBS Olah', fullLabel: 'Tren Bulanan TBS Olah vs Target', satuan: 'Ton', key: 'tbs_bulanan', dec: 0 },
+            'oer': { label: 'OER', fullLabel: 'Tren Bulanan OER (Rendemen Minyak) vs Target', satuan: '%', key: 'oer_bulanan', dec: 2 },
+            'ker': { label: 'KER', fullLabel: 'Tren Bulanan KER (Rendemen Kernel) vs Target', satuan: '%', key: 'ker_bulanan', dec: 2 },
+            'kapasitas': { label: 'Kapasitas', fullLabel: 'Tren Bulanan Kapasitas Olah vs Standar 90 TPH', satuan: 'Ton/Jam', key: 'kapasitas_bulanan', dec: 2 },
+            'uf_commercial': { label: 'UF Commercial', fullLabel: 'Tren Bulanan UF Commercial vs Target', satuan: '%', key: 'uf_bulanan', dec: 2 },
+            'alb': { label: 'ALB', fullLabel: 'Tren Bulanan Kadar ALB vs Standar', satuan: '%', key: 'alb_bulanan', dec: 2 },
+            'oil_losses': { label: 'Oil Losses', fullLabel: 'Tren Bulanan Oil Losses vs Standar', satuan: '%', key: 'oil_losses_bulanan', dec: 3 }
+        };
+
+        window.dashboardChartComponent = function() {
+            return {
+                activeKey: 'tbs_proses',
+                chartInstance: null,
+                tabList: Object.keys(indicatorMeta).map(k => ({ key: k, label: indicatorMeta[k].label })),
+                get currentMeta() {
+                    return indicatorMeta[this.activeKey] || indicatorMeta['tbs_proses'];
+                },
+                get stats() {
+                    const meta = this.currentMeta;
+                    const items = (rawCharts && rawCharts[meta.key]) ? rawCharts[meta.key] : [];
+                    const validVals = items.map(x => parseFloat(x.nilai)).filter(v => !isNaN(v) && v > 0);
+                    
+                    if (validVals.length === 0) {
+                        return { avg: '-', max: '-', maxPeriode: '', target: '-' };
+                    }
+
+                    const sum = validVals.reduce((a, b) => a + b, 0);
+                    const avg = sum / validVals.length;
+                    const maxVal = Math.max(...validVals);
+                    const maxItem = items.find(x => parseFloat(x.nilai) === maxVal);
+
+                    // Last known target
+                    const validTargets = items.map(x => parseFloat(x.anggaran)).filter(v => !isNaN(v) && v > 0);
+                    const lastTarget = validTargets.length > 0 ? validTargets[validTargets.length - 1] : null;
+
+                    const fmt = (v) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: meta.dec, minimumFractionDigits: meta.dec }).format(v);
+
+                    return {
+                        avg: fmt(avg),
+                        max: fmt(maxVal),
+                        maxPeriode: maxItem ? maxItem.periode : '',
+                        target: lastTarget !== null ? fmt(lastTarget) : '-'
+                    };
+                },
+                init() {
+                    this.$nextTick(() => {
+                        setTimeout(() => {
+                            this.renderChart();
+                        }, 80);
+                    });
+                },
+                setIndicator(key) {
+                    this.activeKey = key;
+                    this.$nextTick(() => {
+                        this.renderChart();
+                    });
+                },
+                renderChart() {
+                    const canvas = document.getElementById('dashboardTrendChart');
+                    if (!canvas || typeof Chart === 'undefined') return;
+
+                    const existingChart = Chart.getChart ? Chart.getChart(canvas) : this.chartInstance;
+                    if (existingChart) {
+                        existingChart.destroy();
+                        this.chartInstance = null;
+                    }
+
+                    const meta = this.currentMeta;
+                    const items = (rawCharts && rawCharts[meta.key]) ? rawCharts[meta.key] : [];
+                    const labels = items.map(x => x.periode);
+                    const values = items.map(x => (x.nilai !== null && x.nilai !== '') ? parseFloat(x.nilai) : null);
+                    const targets = items.map(x => (x.anggaran !== null && x.anggaran !== '') ? parseFloat(x.anggaran) : null);
+
+                    const ctx = canvas.getContext('2d');
+
+                    // Gradient for Realisasi bars
+                    const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+                    gradient.addColorStop(0, '#12544F');
+                    gradient.addColorStop(1, '#1e7a73');
+
+                    const datasets = [
+                        {
+                            label: 'Realisasi',
+                            data: values,
+                            backgroundColor: gradient,
+                            hoverBackgroundColor: '#0d3e3a',
+                            borderRadius: 4,
+                            barPercentage: 0.7,
+                            categoryPercentage: 0.8,
+                            maxBarThickness: 54,
+                            type: 'bar',
+                            order: 2
+                        }
+                    ];
+
+                    const hasTarget = targets.some(t => t !== null && t > 0);
+                    if (hasTarget) {
+                        datasets.push({
+                            label: 'Target Anggaran',
+                            data: targets,
+                            borderColor: '#D97706',
+                            backgroundColor: '#D97706',
+                            borderWidth: 2,
+                            borderDash: [5, 4],
+                            tension: 0.2,
+                            pointRadius: 3.5,
+                            pointHoverRadius: 5,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#D97706',
+                            pointBorderWidth: 2,
+                            type: 'line',
+                            fill: false,
+                            order: 1
+                        });
+                    }
+
+                    this.chartInstance = new Chart(canvas, {
+                        data: {
+                            labels: labels,
+                            datasets: datasets
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            resizeDelay: 100,
+                            animation: { duration: 400 },
+                            interaction: {
+                                mode: 'index',
+                                intersect: false
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: ['tbs_proses', 'kapasitas', 'uf_commercial', 'oer', 'ker'].includes(this.activeKey),
+                                    grid: { color: 'rgba(226, 232, 240, 0.6)' },
+                                    title: {
+                                        display: true,
+                                        text: meta.satuan,
+                                        color: '#64748b',
+                                        font: { size: 10.5, weight: 'bold' }
+                                    },
+                                    ticks: {
+                                        color: '#64748b',
+                                        font: { size: 10.5 },
+                                        precision: meta.dec,
+                                        callback: function(val) {
+                                            return new Intl.NumberFormat('id-ID', { maximumFractionDigits: meta.dec }).format(val);
+                                        }
+                                    }
+                                },
+                                x: {
+                                    grid: { display: false },
+                                    ticks: {
+                                        color: '#334155',
+                                        font: { size: 10.5, weight: 'bold' }
+                                    }
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                    align: 'end',
+                                    labels: {
+                                        boxWidth: 10,
+                                        font: { size: 10.5, weight: 'bold' },
+                                        color: '#334155'
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: '#0f172a',
+                                    titleColor: '#ffffff',
+                                    titleFont: { size: 11, weight: 'bold' },
+                                    bodyColor: '#f1f5f9',
+                                    bodyFont: { size: 10.5 },
+                                    borderColor: '#334155',
+                                    borderWidth: 1,
+                                    padding: 8,
+                                    cornerRadius: 6,
+                                    callbacks: {
+                                        title: function(items) {
+                                            return 'Periode: ' + (items[0]?.label || '');
+                                        },
+                                        label: function(ctx) {
+                                            const v = ctx.parsed.y;
+                                            if (v === null || isNaN(v)) return ' ' + ctx.dataset.label + ': -';
+                                            const formatted = new Intl.NumberFormat('id-ID', { maximumFractionDigits: meta.dec, minimumFractionDigits: meta.dec }).format(v);
+                                            return ' ' + ctx.dataset.label + ': ' + formatted + ' ' + meta.satuan;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            };
+        };
+
+        if (window.Alpine) {
+            Alpine.data('dashboardChartComponent', window.dashboardChartComponent);
+        } else {
+            document.addEventListener('alpine:init', () => {
+                Alpine.data('dashboardChartComponent', window.dashboardChartComponent);
+            });
+        }
     </script>
 
     <!-- Toast Notification -->
     <div id="copy-toast" class="fixed bottom-6 right-6 font-medium px-5 py-3 rounded-lg shadow-xl z-50">
         Tersalin
     </div>
-
 
 </x-app-layout>

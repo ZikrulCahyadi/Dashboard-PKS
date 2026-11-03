@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Mill Performance') }}</title>
+    <title>{{ \App\Models\AppSetting::getAppName() }}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -36,10 +36,10 @@
         <div class="flex-1 flex flex-col justify-center relative z-10">
             <div>
                 <div class="inline-flex items-center justify-center p-2.5 bg-white border border-white/30 shadow-md mb-8">
-                    <img src="https://www.first-resources.com/wp-content/uploads/2024/06/fr-logo.png" alt="FR Logo" class="h-16 w-auto object-contain" />
+                    <img src="{{ \App\Models\AppSetting::getLogoUrl() }}" alt="Logo" class="h-16 w-auto object-contain" style="max-height: 64px; max-width: 160px; object-fit: contain;" />
                 </div>
-                <h1 class="text-5xl font-extrabold text-white mb-2 tracking-tight">Mill Performance</h1>
-                <p class="text-lg text-green-300 font-bold uppercase tracking-widest mb-12">PKS Limpah Sejahtera</p>
+                <h1 class="text-5xl font-extrabold text-white mb-2 tracking-tight">{{ \App\Models\AppSetting::getAppName() }}</h1>
+                
                 
                 <div class="space-y-6">
                     <!-- Point 1 -->
@@ -77,7 +77,7 @@
         
         <!-- Footer -->
         <div class="relative z-10 text-sm text-green-300/80 font-medium pt-8">
-            &copy; 2026 PT Limpah Sejahtera
+            &copy; 2026 Mill Performance
         </div>
     </div>
 
@@ -88,10 +88,10 @@
             <!-- Mobile Logo (Hidden on Desktop) -->
             <div class="lg:hidden text-center mb-10 flex flex-col items-center">
                 <div class="inline-flex items-center justify-center p-2.5 bg-white border border-gray-300 shadow-xs mb-4">
-                    <img src="https://www.first-resources.com/wp-content/uploads/2024/06/fr-logo.png" alt="FR Logo" class="h-14 w-auto object-contain" />
+                    <img src="{{ \App\Models\AppSetting::getLogoUrl() }}" alt="Logo" class="h-14 w-auto object-contain" style="max-height: 56px; max-width: 140px; object-fit: contain;" />
                 </div>
-                <h1 class="text-3xl font-extrabold text-[#12544F] tracking-tight">Mill Performance</h1>
-                <p class="text-sm text-gray-500 font-bold uppercase tracking-widest mt-1">PKS Limpah Sejahtera</p>
+                <h1 class="text-3xl font-extrabold text-[#12544F] tracking-tight">{{ \App\Models\AppSetting::getAppName() }}</h1>
+                
             </div>
 
             <!-- Form Container -->
@@ -99,7 +99,7 @@
 
             <!-- Mobile Footer -->
             <p class="lg:hidden text-center text-sm text-gray-400 mt-12 font-medium">
-                &copy; 2026 PT Limpah Sejahtera
+                &copy; 2026 Mill Performance
             </p>
         </div>
     </div>

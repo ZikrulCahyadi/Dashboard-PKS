@@ -109,55 +109,90 @@ class MillKpiService
 
         // Fetch Trend Data for Charts
         $trens = \App\Models\LphTren::where('tanggal', $tanggalStr)->get();
+        $tahun = $tanggal->year;
         
         $bulanNama = [1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'];
         
-        $formatBulanan = function($kode) use ($trens, $bulanNama, $tanggal, $result) {
-            $filtered = $trens->where('kode', $kode)->where('jenis', 'bulanan')->filter(function($t) {
-                return $t->periode !== 12 && $t->periode !== '12';
-            });
+        // Ambil data anggaran resmi per bulan dari AnggaranBulanan jika ada
+        $anggaranPerBulan = \App\Models\AnggaranBulanan::where('tahun', $tahun)
+            ->selectRaw('bulan, sum(tbs_kg)/1000 as tbs_ton, (sum(cpo_kg)/nullif(sum(tbs_kg),0))*100 as oer, (sum(pk_kg)/nullif(sum(tbs_kg),0))*100 as ker')
+            ->groupBy('bulan')
+            ->get()
+            ->keyBy('bulan');
 
-            $mapBulan = [
-                'JAN' => 'Jan', 'FEB' => 'Feb', 'MAR' => 'Mar', 'APR' => 'Apr',
-                'MAY' => 'Mei', 'JUN' => 'Jun', 'JUL' => 'Jul', 'AUG' => 'Agu',
-                'SEP' => 'Sep', 'OCT' => 'Okt', 'NOV' => 'Nov', 'DEC' => 'Des'
+        $formatBulanan = function($kode) use ($trens, $bulanNama, $tanggal, $result, $anggaranPerBulan) {
+            $filtered = $trens->where('kode', $kode)->where('jenis', 'bulanan');
+
+            $mMapRev = [
+                'JAN' => 1, 'FEB' => 2, 'MAR' => 3, 'APR' => 4,
+                'MAY' => 5, 'JUN' => 6, 'JUL' => 7, 'AUG' => 8,
+                'SEP' => 9, 'OCT' => 10, 'NOV' => 11, 'DEC' => 12,
+                'MEI' => 5, 'AGU' => 8, 'OKT' => 10, 'DES' => 12
             ];
 
-            $res = [];
+            $byMonth = [];
             foreach ($filtered as $t) {
                 $p = $t->periode;
-                if (is_numeric($p) && $p >= 1 && $p <= 11) {
-                    $p = $bulanNama[(int)$p];
-                } elseif (is_string($p) && isset($mapBulan[strtoupper($p)])) {
-                    $p = $mapBulan[strtoupper($p)];
+                $bNum = null;
+                if (is_numeric($p) && (int)$p >= 1 && (int)$p <= 12) {
+                    $bNum = (int)$p;
+                } elseif (isset($mMapRev[strtoupper(trim((string)$p))])) {
+                    $bNum = $mMapRev[strtoupper(trim((string)$p))];
                 }
-                
+                if ($bNum && $bNum <= 12) {
+                    $byMonth[$bNum] = $t;
+                }
+            }
+
+            $res = [];
+            for ($m = 1; $m <= 12; $m++) {
+                $pLabel = $bulanNama[$m];
+                $t = $byMonth[$m] ?? null;
+                $nilai = ($t && $t->nilai !== null && $t->nilai !== '') ? (float)$t->nilai : null;
+                $ang = ($t && $t->anggaran) ? (float)$t->anggaran : null;
+
+                if ($ang === null && $anggaranPerBulan->has($m)) {
+                    if ($kode === 'tbs_proses') {
+                        // Bulan 12 di data AnggaranBulanan adalah Total Tahunan (~473k Ton), bukan anggaran bulanan
+                        if ($m === 12 && $anggaranPerBulan[$m]->tbs_ton > 100000) {
+                            $ang = null;
+                        } else {
+                            $ang = round($anggaranPerBulan[$m]->tbs_ton);
+                        }
+                    } elseif ($kode === 'oer') {
+                        $ang = round($anggaranPerBulan[$m]->oer, 2);
+                    } elseif ($kode === 'ker') {
+                        $ang = round($anggaranPerBulan[$m]->ker, 2);
+                    }
+                }
+                if ($kode === 'tbs_proses' && $ang !== null && $ang > 100000) {
+                    $ang = null;
+                }
+                if ($kode === 'kapasitas' && ($ang === null || $ang == 0)) {
+                    $ang = 90;
+                }
+                if ($ang === null && in_array($kode, ['alb', 'oil_losses', 'kernel_losses']) && isset($result[$kode]['anggaran'])) {
+                    $ang = (float)$result[$kode]['anggaran'];
+                }
+
                 $res[] = [
-                    'periode' => $p,
-                    'nilai' => $t->nilai,
-                    'anggaran' => $t->anggaran
+                    'periode' => $pLabel,
+                    'nilai' => $nilai,
+                    'anggaran' => $ang
                 ];
             }
 
             return $res;
         };
 
-        $tbsHarianDb = $trens->where('kode', 'tbs_proses')->where('jenis', 'harian')->keyBy('periode');
-        $tbsHarian = [];
-        for ($d = 1; $d <= $tanggal->day; $d++) {
-            $tbsHarian[] = [
-                'periode' => (string)$d,
-                'nilai' => $tbsHarianDb->has((string)$d) ? $tbsHarianDb[(string)$d]->nilai : null
-            ];
-        }
-
         $chartData = [
             'tbs_bulanan' => $formatBulanan('tbs_proses'),
-            'tbs_harian'  => $tbsHarian,
             'oer_bulanan' => $formatBulanan('oer'),
             'ker_bulanan' => $formatBulanan('ker'),
             'kapasitas_bulanan' => $formatBulanan('kapasitas'),
             'uf_bulanan' => $formatBulanan('uf_commercial'),
+            'alb_bulanan' => $formatBulanan('alb'),
+            'oil_losses_bulanan' => $formatBulanan('oil_losses'),
         ];
 
         return [
