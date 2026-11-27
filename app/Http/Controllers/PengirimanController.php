@@ -12,7 +12,9 @@ class PengirimanController extends Controller
 {
     public function index(Request $request)
     {
-        $availableDates = LphUpload::orderBy('tanggal', 'desc')->pluck('tanggal')->toArray();
+        $availableDates = \Illuminate\Support\Facades\Cache::remember('pengiriman_available_dates', 3600, function() {
+            return LphUpload::orderBy('tanggal', 'desc')->pluck('tanggal')->toArray();
+        });
         $selectedDate = $request->input('tanggal', $availableDates[0] ?? null);
 
         $upload = $selectedDate ? LphUpload::where('tanggal', $selectedDate)->first() : null;

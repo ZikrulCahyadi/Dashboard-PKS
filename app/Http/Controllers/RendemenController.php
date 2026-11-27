@@ -13,7 +13,9 @@ class RendemenController extends Controller
     public function index(Request $request)
     {
         // Ambil daftar tanggal laporan dari LPH yang tersedia
-        $availableDates = LphUpload::orderBy('tanggal', 'desc')->pluck('tanggal')->toArray();
+        $availableDates = \Illuminate\Support\Facades\Cache::remember('rendemen_available_dates', 3600, function() {
+            return LphUpload::orderBy('tanggal', 'desc')->pluck('tanggal')->toArray();
+        });
         $selectedDate = $request->input('tanggal', $availableDates[0] ?? null);
 
         // Bulan aktif dari tanggal laporan yang dipilih

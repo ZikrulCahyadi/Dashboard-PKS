@@ -17,7 +17,7 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
-        $allUploads = LphUpload::orderBy('tanggal', 'desc')->get();
+        $allUploads = LphUpload::select('id', 'tanggal')->orderBy('tanggal', 'desc')->get();
         $lastUpload = $allUploads->first();
         $defaultDate = $lastUpload ? $lastUpload->tanggal : null;
         

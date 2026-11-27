@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
         if (
             isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https'
             || (request()->header('x-forwarded-proto') === 'https')
-            || (str_contains(request()->getHost(), 'ngrok'))
+            || (str_contains(request()->getHost(), 'ngrok') || str_contains(request()->getHost(), 'workers.dev') || (!in_array(request()->getHost(), ['127.0.0.1', 'localhost'])))
         ) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }

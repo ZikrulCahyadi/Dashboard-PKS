@@ -15,18 +15,11 @@ use App\Http\Controllers\UploadController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WebSettingController;
 
-Route::get('/', function () {
-    if (!auth()->check()) {
-        $user = \App\Models\User::where('role', 'admin')->first() ?? \App\Models\User::first();
-        if ($user) {
-            auth()->login($user);
-        }
-    }
-    return redirect()->route('dashboard');
-});
+
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // All roles can access Dashboard, Laporan LPH, Analisa Rendemen, Sebaran Bulanan, Mutu Produksi, Penerimaan TBS, Pengiriman, Biaya
+    Route::get('/', [DashboardController::class, 'index'])->name('home');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/detail/{kode}', [DashboardController::class, 'detail'])->name('dashboard.detail');
 
@@ -54,6 +47,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/pengguna/{id}', [UserController::class, 'update'])->name('pengguna.update');
         Route::post('/pengguna/{id}/reset-password', [UserController::class, 'resetPassword'])->name('pengguna.reset_password');
         Route::post('/pengguna/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('pengguna.toggle_status');
+        Route::delete('/pengguna/{id}', [UserController::class, 'destroy'])->name('pengguna.destroy');
 
         // Pengaturan Web & Logo
         Route::get('/pengaturan/web', [WebSettingController::class, 'index'])->name('pengaturan.web');

@@ -104,8 +104,8 @@
             <style>
                 /* Banner entrance & ambient flow */
                 .banner-card {
-                    opacity: 0;
-                    transform: translateY(12px);
+                    opacity: 1;
+                    transform: translateY(0);
                     transition: opacity 400ms ease-out, transform 400ms ease-out;
                     will-change: transform, opacity;
                     animation: bannerShift 14s ease-in-out infinite alternate;
@@ -142,8 +142,8 @@
                     background: #ffffff;
                     border: 1px solid #dce8e3;
                     box-shadow: 0 4px 16px -2px rgba(18, 84, 79, 0.05), 0 2px 6px -1px rgba(18, 84, 79, 0.02);
-                    opacity: 0;
-                    transform: translateY(12px);
+                    opacity: 1;
+                    transform: translateY(0);
                     transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
                                 box-shadow 250ms ease,
                                 border-color 200ms ease,
@@ -240,8 +240,8 @@
 
                 /* KPI Table row entrance & interactive hover */
                 .kpi-row-entrance {
-                    opacity: 0;
-                    transform: translateY(12px);
+                    opacity: 1;
+                    transform: translateY(0);
                     transition: opacity 350ms ease-out, transform 350ms cubic-bezier(0.175, 0.885, 0.32, 1.2), background-color 150ms ease;
                     will-change: transform, opacity;
                 }

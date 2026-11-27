@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -10,8 +14,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    
     <style>
         [x-cloak] { display: none !important; }
         * { font-family: 'Inter', system-ui, sans-serif; }
@@ -178,7 +182,7 @@
           sb: false, 
           fs: localStorage.getItem('app_fullscreen') === 'true',
           isNativeFs: !!document.fullscreenElement,
-          dropUtama: {{ request()->routeIs('dashboard*', 'lph*') ? 'true' : "(localStorage.getItem('sb_utama') !== null ? localStorage.getItem('sb_utama') === 'true' : true)" }},
+          dropUtama: {{ request()->routeIs('dashboard*', 'home', 'lph*') ? 'true' : "(localStorage.getItem('sb_utama') !== null ? localStorage.getItem('sb_utama') === 'true' : true)" }},
           dropAnalisis: {{ request()->routeIs('rendemen*', 'sebaran*', 'mutu*', 'penerimaan*', 'pengiriman*', 'biaya*') ? 'true' : "(localStorage.getItem('sb_analisis') !== null ? localStorage.getItem('sb_analisis') === 'true' : true)" }},
           dropPengaturan: {{ request()->routeIs('upload*', 'pengguna*', 'pengaturan*') ? 'true' : "(localStorage.getItem('sb_pengaturan') !== null ? localStorage.getItem('sb_pengaturan') === 'true' : true)" }}
       }"
@@ -210,21 +214,19 @@
          class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden" style="display:none"></div>
 
     {{-- ─────────── SIDEBAR ─────────── --}}
-    <aside x-show="!fs" :class="sb ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-50 w-[260px] flex flex-col shrink-0 shadow-xl
-                  transition-transform duration-300 lg:translate-x-0 lg:static text-white"
+    <aside x-show="!fs" :class="sb ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-50 w-[260px] flex flex-col shrink-0 shadow-xl transition-transform duration-300 lg:translate-x-0 lg:static text-white"
            style="background-color: #155750;">
 
         {{-- Logo --}}
         <div class="h-[76px] flex items-center gap-3.5 px-5 shrink-0 border-b border-white/10">
             <div class="inline-flex items-center justify-center p-0.5 bg-white border border-white/40 shadow-xs shrink-0 rounded-none">
-                <img src="{{ \App\Models\AppSetting::getLogoUrl() }}" alt="Logo" class="h-12 w-auto object-contain block max-h-12 max-w-16" style="max-height: 48px; max-width: 64px; object-fit: contain;" />
+                <img src="{{ \App\Models\AppSetting::getLogoUrl() }}" alt="Logo" loading="eager" fetchpriority="high" class="h-12 w-auto object-contain block max-h-12 max-w-16" style="max-height: 48px; max-width: 64px; object-fit: contain;" />
             </div>
             <div class="min-w-0">
                 <p class="text-[15px] font-extrabold text-white truncate leading-tight tracking-tight">{{ \App\Models\AppSetting::getAppName() }}</p>
-                
             </div>
         </div>
+
 
         {{-- Nav --}}
         <nav class="flex-1 overflow-y-auto px-4 py-4 space-y-2" style="scrollbar-width:thin;scrollbar-color:rgba(0,0,0,0.3) transparent">
@@ -247,7 +249,7 @@
                      class="space-y-1 mt-1">
                     <!-- 1. Dashboard -->
                     <a href="{{ route('dashboard') }}"
-                       class="sb-link {{ request()->routeIs('dashboard*') ? 'on' : '' }}">
+                       class="sb-link {{ request()->routeIs('dashboard*', 'home') ? 'on' : '' }}">
                         <svg class="ico w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                         Dashboard
                     </a>
@@ -415,5 +417,6 @@
             {{ $slot }}
         </main>
     </div>
+    <script src="{{ asset('js/instantpage.js') }}" defer></script>
 </body>
 </html>

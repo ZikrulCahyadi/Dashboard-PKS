@@ -14,16 +14,8 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(Request $request): View|RedirectResponse
+    public function create(): View
     {
-        if (!$request->has('manual')) {
-            $user = \App\Models\User::where('role', 'admin')->first() ?? \App\Models\User::first();
-            if ($user) {
-                Auth::login($user);
-                return redirect()->route('dashboard');
-            }
-        }
-
         return view('auth.login');
     }
 
@@ -32,6 +24,8 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
+        $request->session()->forget('manual_logout');
+
         $request->authenticate();
 
         $request->session()->regenerate();
@@ -50,6 +44,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        $request->session()->put('manual_logout', true);
+
+        return redirect()->route('login');
     }
 }

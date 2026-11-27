@@ -35,6 +35,7 @@ class UploadController extends Controller
             $result = $service->import($absolutePath, $fileName, $customSheet);
             
             $msg = "Data LPH tanggal {$result['tanggal']} berhasil diimpor. Tersimpan {$result['rincian_count']} baris rincian dan {$result['tren_count']} data tren.";
+            \Illuminate\Support\Facades\Cache::flush();
             return back()->with('success', $msg);
         } catch (Exception $e) {
             return back()->with('error', "Gagal mengimpor LPH: " . $e->getMessage());
@@ -57,6 +58,7 @@ class UploadController extends Controller
             $result = $service->import($absolutePath, $fileName, $customSheet);
             
             $msg = "Data MRP bulan {$result['bulan']} tahun {$result['tahun']} berhasil diimpor. Tersimpan {$result['rincian_count']} baris rincian.";
+            \Illuminate\Support\Facades\Cache::flush();
             return back()->with('success', $msg);
         } catch (Exception $e) {
             return back()->with('error', "Gagal mengimpor MRP: " . $e->getMessage());
@@ -95,6 +97,7 @@ class UploadController extends Controller
             \App\Models\AnalisaRendemenHarian::truncate();
         }
 
+        \Illuminate\Support\Facades\Cache::flush();
         return back()->with('success', "Data upload LPH tanggal $tanggal berhasil dihapus.");
     }
 
@@ -118,6 +121,7 @@ class UploadController extends Controller
             \App\Models\LaporanBiaya::truncate();
         }
 
+        \Illuminate\Support\Facades\Cache::flush();
         return back()->with('success', "Data upload MRP periode $periode berhasil dihapus.");
     }
 }

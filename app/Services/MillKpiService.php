@@ -10,16 +10,24 @@ class MillKpiService
     protected $indicators = [
         'tbs_proses'    => ['label' => 'TBS Proses', 'satuan' => 'Ton', 'type' => 'ton_bulat'],
         'kapasitas'     => ['label' => 'Kapasitas', 'satuan' => 'Ton/Jam', 'type' => 'decimal_2'],
-        'biaya'         => ['label' => 'Biaya', 'satuan' => 'Rp/Kg TBS', 'type' => 'decimal_2'],
         'uf_commercial' => ['label' => 'UF Commercial', 'satuan' => '%', 'type' => 'decimal_2'],
         'oer'           => ['label' => 'OER', 'satuan' => '%', 'type' => 'decimal_2'],
         'ker'           => ['label' => 'KER', 'satuan' => '%', 'type' => 'decimal_2'],
         'alb'           => ['label' => 'ALB', 'satuan' => '%', 'type' => 'decimal_2'],
         'oil_losses'    => ['label' => 'Oil Losses', 'satuan' => '%', 'type' => 'decimal_3'],
         'kernel_losses' => ['label' => 'Kernel Losses', 'satuan' => '%', 'type' => 'decimal_3'],
+        'biaya'         => ['label' => 'Biaya', 'satuan' => 'Rp/Kg TBS', 'type' => 'decimal_2'],
     ];
 
         public function getDashboardData($tanggalStr)
+    {
+        if (!$tanggalStr) return $this->computeDashboardData($tanggalStr);
+        return \Illuminate\Support\Facades\Cache::remember("kpi_dash_{$tanggalStr}", 3600, function() use ($tanggalStr) {
+            return $this->computeDashboardData($tanggalStr);
+        });
+    }
+
+    public function computeDashboardData($tanggalStr)
     {
         if (!$tanggalStr) {
             $result = [];

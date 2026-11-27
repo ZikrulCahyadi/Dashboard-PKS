@@ -109,4 +109,22 @@ class UserController extends Controller
         $status = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
         return redirect()->back()->with('success', "Status pengguna berhasil {$status}.");
     }
+
+    public function destroy($id)
+    {
+        if (auth()->id() == $id) {
+            return redirect()->back()->with('error', 'Anda tidak bisa menghapus akun Anda sendiri.');
+        }
+
+        $user = User::findOrFail($id);
+
+        if ($user->role === 'admin' && User::where('role', 'admin')->count() <= 1) {
+            return redirect()->back()->with('error', 'Tidak bisa menghapus admin terakhir dalam sistem.');
+        }
+
+        $nama = $user->name;
+        $user->delete();
+
+        return redirect()->route('pengguna')->with('success', "Pengguna '{$nama}' berhasil dihapus.");
+    }
 }
