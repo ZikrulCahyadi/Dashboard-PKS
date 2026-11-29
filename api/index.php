@@ -2,17 +2,20 @@
 
 // Pastikan folder storage di /tmp (serverless writable) sudah terbuat
 $storageDir = '/tmp/storage';
-$subDirs = [
-    $storageDir . '/app/public',
-    $storageDir . '/framework/cache/data',
-    $storageDir . '/framework/sessions',
-    $storageDir . '/framework/views',
-    $storageDir . '/logs',
-];
 
-foreach ($subDirs as $dir) {
-    if (!is_dir($dir)) {
-        mkdir($dir, 0755, true);
+if (!is_dir($storageDir . '/framework/views')) {
+    $subDirs = [
+        $storageDir . '/app/public',
+        $storageDir . '/framework/cache/data',
+        $storageDir . '/framework/sessions',
+        $storageDir . '/framework/views',
+        $storageDir . '/logs',
+    ];
+
+    foreach ($subDirs as $dir) {
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
     }
 }
 
