@@ -167,14 +167,8 @@ class WebSettingController extends Controller
             ]);
         }
 
-        $defaultPath = public_path('images/fr-logo.png');
-        if (file_exists($defaultPath)) {
-            return response()->file($defaultPath, [
-                'Cache-Control' => 'public, max-age=86400',
-            ]);
-        }
-
-        abort(404);
+        // Fallback to default static logo
+        return redirect('/images/fr-logo.png');
     }
 
     public function showLogo(WebLogo $logo)
@@ -194,14 +188,7 @@ class WebSettingController extends Controller
             ]);
         }
 
-        $defaultPath = public_path('images/fr-logo.png');
-        if (file_exists($defaultPath)) {
-            return response()->file($defaultPath, [
-                'Cache-Control' => 'public, max-age=86400',
-            ]);
-        }
-
-        abort(404);
+        return redirect('/images/fr-logo.png');
     }
 
     public static function ensureColumnsExist(): void
