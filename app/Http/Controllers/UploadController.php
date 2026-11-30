@@ -124,4 +124,91 @@ class UploadController extends Controller
         \Illuminate\Support\Facades\Cache::flush();
         return back()->with('success', "Data upload MRP periode $periode berhasil dihapus.");
     }
+
+    public function uploadChunk(Request $request, LphImportService $lphService, MrpImportService $mrpService)
+    {
+        $request->validate([
+            'chunk' => 'required|file',
+            'file_name' => 'required|string',
+            'file_id' => 'required|string',
+            'chunk_index' => 'required|integer',
+            'total_chunks' => 'required|integer',
+            'type' => 'required|in:lph,mrp',
+        ]);
+
+        $fileId = preg_replace('/[^a-zA-Z0-9_-]/', '', $request->input('file_id'));
+        $chunkIndex = (int) $request->input('chunk_index');
+        $totalChunks = (int) $request->input('total_chunks');
+        $type = $request->input('type');
+        $originalFileName = $request->input('file_name');
+
+        $chunkDir = storage_path("app/chunks/{$fileId}");
+        if (!is_dir($chunkDir)) {
+            mkdir($chunkDir, 0755, true);
+        }
+
+        $chunkFile = $request->file('chunk');
+        $chunkFile->move($chunkDir, "part_{$chunkIndex}");
+
+        $allChunksUploaded = true;
+        for ($i = 0; $i < $totalChunks; $i++) {
+            if (!file_exists("{$chunkDir}/part_{$i}")) {
+                $allChunksUploaded = false;
+                break;
+            }
+        }
+
+        if (!$allChunksUploaded) {
+            return response()->json([
+                'status' => 'chunk_uploaded',
+                'chunk_index' => $chunkIndex,
+                'progress' => round((($chunkIndex + 1) / $totalChunks) * 100),
+            ]);
+        }
+
+        $targetDir = storage_path("app/uploads/{$type}");
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+
+        $finalFileName = time() . '_' . preg_replace('/[^a-zA-Z0-9_.-]/', '', $originalFileName);
+        $finalFilePath = "{$targetDir}/{$finalFileName}";
+
+        $out = fopen($finalFilePath, 'wb');
+        for ($i = 0; $i < $totalChunks; $i++) {
+            $in = fopen("{$chunkDir}/part_{$i}", 'rb');
+            while (!feof($in)) {
+                fwrite($out, fread($in, 8192));
+            }
+            fclose($in);
+            @unlink("{$chunkDir}/part_{$i}");
+        }
+        fclose($out);
+        @rmdir($chunkDir);
+
+        try {
+            if ($type === 'lph') {
+                $result = $lphService->import($finalFilePath, $finalFileName);
+                $msg = "Data LPH tanggal {$result['tanggal']} berhasil diimpor. Tersimpan {$result['rincian_count']} baris rincian dan {$result['tren_count']} data tren.";
+            } else {
+                $customSheet = $request->input('sheet_mrp');
+                $result = $mrpService->import($finalFilePath, $finalFileName, $customSheet);
+                $msg = "Data MRP bulan {$result['bulan']} tahun {$result['tahun']} berhasil diimpor. Tersimpan {$result['rincian_count']} baris rincian.";
+            }
+
+            \Illuminate\Support\Facades\Cache::flush();
+            session()->flash('success', $msg);
+
+            return response()->json([
+                'status' => 'completed',
+                'message' => $msg,
+            ]);
+        } catch (\Exception $e) {
+            @unlink($finalFilePath);
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Gagal mengimpor file: ' . $e->getMessage(),
+            ], 422);
+        }
+    }
 }

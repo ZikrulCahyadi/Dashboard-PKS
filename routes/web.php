@@ -34,6 +34,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Upload Data & Pengguna (Admin Only, Viewer gets 403)
     Route::middleware('can:admin')->group(function () {
         Route::get('/upload', [UploadController::class, 'index'])->name('upload.index');
+        Route::post('/upload/chunk', [UploadController::class, 'uploadChunk'])->name('upload.chunk');
         Route::post('/upload/lph', [UploadController::class, 'uploadLph'])->name('upload.lph');
         Route::delete('/upload/lph/{id}', [UploadController::class, 'destroyLph'])->name('upload.lph.destroy');
         Route::post('/upload/mrp', [UploadController::class, 'uploadMrp'])->name('upload.mrp');
