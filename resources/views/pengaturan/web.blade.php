@@ -107,19 +107,36 @@
                     </div>
 
                     <!-- Preview Logo Aktif Saat Ini -->
-                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 flex items-center justify-between">
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
                             <div class="h-12 w-20 bg-white border border-gray-200 rounded-lg p-1 flex items-center justify-center shrink-0 shadow-2xs">
                                 <img src="{{ \App\Models\AppSetting::getLogoUrl() }}" alt="Current Logo" class="max-h-full max-w-full object-contain" />
                             </div>
                             <div>
-                                <p class="text-xs font-bold text-gray-800">Logo Saat Ini Aktif</p>
-                                <p class="text-[11px] text-gray-500">Tampil pada header aplikasi, login, dan sidebar.</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-xs font-bold text-gray-800">{{ $activeLogo?->judul ?: 'Logo Standar Sistem' }}</p>
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-gray-500 mt-0.5">Tampil pada header aplikasi, login, dan sidebar.</p>
                             </div>
                         </div>
-                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
-                        </span>
+
+                        <div class="flex items-center gap-2 self-end sm:self-center">
+                            @if($activeLogo && !$activeLogo->is_default)
+                                <form action="{{ route('pengaturan.web.logo.destroy', $activeLogo->id) }}" method="POST" onsubmit="return confirm('Hapus logo ini dan kembalikan ke logo standar bawaan sistem?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1.5 cursor-pointer shadow-2xs">
+                                        <svg class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        <span>Hapus Logo</span>
+                                    </button>
+                                </form>
+                            @else
+                                <span class="text-[11px] text-gray-400 font-medium italic">Logo Default Sistem</span>
+                            @endif
+                        </div>
                     </div>
 
                     <form action="{{ route('pengaturan.web.logo.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
@@ -178,6 +195,75 @@
             </div>
 
         </div>
+
+        <!-- Card: Riwayat / Koleksi Logo Website -->
+        @if(isset($logos) && $logos->count() > 0)
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5 sm:p-6 space-y-4">
+                <div class="border-b border-gray-100 pb-3 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2">
+                            <span class="w-1.5 h-4 bg-[#12544F] rounded-full"></span>
+                            Koleksi & Riwayat Logo
+                        </h2>
+                        <p class="text-xs text-gray-500 mt-0.5">Daftar logo yang tersimpan. Anda dapat langsung mengganti logo aktif atau menghapus logo yang tidak terpakai.</p>
+                    </div>
+                    <span class="text-[11px] font-semibold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">{{ $logos->count() }} Logo Tersimpan</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pt-2">
+                    @foreach($logos as $logo)
+                        <div class="border {{ $logo->is_active ? 'border-[#12544F] bg-emerald-50/20 ring-1 ring-[#12544F]/30' : 'border-gray-200 bg-white' }} rounded-xl p-4 flex flex-col justify-between transition-all hover:shadow-xs space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-semibold text-gray-700 truncate max-w-[130px]" title="{{ $logo->judul }}">{{ $logo->judul }}</span>
+                                @if($logo->is_active)
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
+                                    </span>
+                                @elseif($logo->is_default)
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-100 text-gray-600 shrink-0">
+                                        Standar
+                                    </span>
+                                @endif
+                            </div>
+
+                            <div class="h-20 w-full bg-gray-50/80 rounded-lg p-2 flex items-center justify-center border border-gray-100">
+                                <img src="{{ $logo->url }}" alt="{{ $logo->judul }}" class="max-h-full max-w-full object-contain" />
+                            </div>
+
+                            <div class="text-[11px] text-gray-400 flex items-center justify-between border-t border-gray-100 pt-2">
+                                <span>{{ $logo->formatted_size }}</span>
+                                <span>{{ $logo->created_at ? $logo->created_at->format('d/m/Y') : '-' }}</span>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-1 border-t border-gray-100">
+                                @if(!$logo->is_active)
+                                    <form action="{{ route('pengaturan.web.logo.set_active', $logo->id) }}" method="POST" class="flex-1">
+                                        @csrf
+                                        <button type="submit" class="w-full py-1.5 px-2 text-[11px] font-semibold text-[#12544F] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition text-center cursor-pointer">
+                                            Jadikan Aktif
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="flex-1 text-center py-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50/50 rounded-lg">
+                                        Sedang Dipakai
+                                    </span>
+                                @endif
+
+                                @if(!$logo->is_default)
+                                    <form action="{{ route('pengaturan.web.logo.destroy', $logo->id) }}" method="POST" onsubmit="return confirm('Hapus logo &quot;{{ $logo->judul }}&quot;?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" title="Hapus Logo" class="p-1.5 text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
     </div>
 

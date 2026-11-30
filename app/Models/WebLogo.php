@@ -23,15 +23,23 @@ class WebLogo extends Model
 
     public function getUrlAttribute(): string
     {
+        if ($this->is_default || $this->file_path === 'images/fr-logo.png') {
+            return asset('images/fr-logo.png');
+        }
+
         if (str_starts_with($this->file_path, 'http://') || str_starts_with($this->file_path, 'https://')) {
             return $this->file_path;
         }
 
-        if (!empty($this->image_data) || !file_exists(public_path($this->file_path))) {
+        if (!empty($this->image_data)) {
             return route('web.logo.show', $this->id);
         }
 
-        return asset($this->file_path);
+        if (file_exists(public_path($this->file_path))) {
+            return asset($this->file_path);
+        }
+
+        return route('web.logo.show', $this->id);
     }
 
     public function getFormattedSizeAttribute(): string

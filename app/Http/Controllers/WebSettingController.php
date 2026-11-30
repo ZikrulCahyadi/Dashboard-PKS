@@ -17,8 +17,10 @@ class WebSettingController extends Controller
     {
         self::ensureColumnsExist();
         $appName = AppSetting::getAppName();
+        $activeLogo = WebLogo::where('is_active', true)->first();
+        $logos = WebLogo::orderBy('created_at', 'desc')->get();
 
-        return view('pengaturan.web', compact('appName'));
+        return view('pengaturan.web', compact('appName', 'activeLogo', 'logos'));
     }
 
     public function updateAppName(Request $request)
@@ -122,15 +124,20 @@ class WebSettingController extends Controller
         // If the deleted logo was active, fallback to default
         if ($wasActive) {
             $defaultLogo = WebLogo::where('is_default', true)->first();
-            if ($defaultLogo) {
-                $defaultLogo->update(['is_active' => true]);
-                AppSetting::set('app_logo', $defaultLogo->file_path);
+            if (!$defaultLogo) {
+                $defaultLogo = WebLogo::create([
+                    'judul' => 'Logo Standar',
+                    'file_path' => 'images/fr-logo.png',
+                    'is_active' => true,
+                    'is_default' => true,
+                ]);
             } else {
-                AppSetting::set('app_logo', 'images/fr-logo.png');
+                $defaultLogo->update(['is_active' => true]);
             }
+            AppSetting::set('app_logo', 'images/fr-logo.png');
         }
 
-        return redirect()->route('pengaturan.web')->with('success', 'Logo berhasil dihapus.');
+        return redirect()->route('pengaturan.web')->with('success', 'Logo berhasil dihapus dan sistem kembali ke logo standar.');
     }
 
     public function resetDefault()
@@ -138,12 +145,17 @@ class WebSettingController extends Controller
         WebLogo::query()->update(['is_active' => false]);
         $defaultLogo = WebLogo::where('is_default', true)->first();
 
-        if ($defaultLogo) {
-            $defaultLogo->update(['is_active' => true]);
-            AppSetting::set('app_logo', $defaultLogo->file_path);
+        if (!$defaultLogo) {
+            $defaultLogo = WebLogo::create([
+                'judul' => 'Logo Standar',
+                'file_path' => 'images/fr-logo.png',
+                'is_active' => true,
+                'is_default' => true,
+            ]);
         } else {
-            AppSetting::set('app_logo', 'images/fr-logo.png');
+            $defaultLogo->update(['is_active' => true]);
         }
+        AppSetting::set('app_logo', 'images/fr-logo.png');
 
         return redirect()->route('pengaturan.web')->with('success', 'Logo berhasil direset kembali ke logo standar sistem.');
     }
@@ -167,7 +179,6 @@ class WebSettingController extends Controller
             ]);
         }
 
-        // Fallback to default static logo
         return redirect('/images/fr-logo.png');
     }
 
