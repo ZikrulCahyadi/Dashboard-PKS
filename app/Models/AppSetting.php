@@ -27,7 +27,12 @@ class AppSetting extends Model
     {
         $logo = static::get('app_logo', 'images/fr-logo.png');
 
-        if (empty($logo) || $logo === 'images/fr-logo.png') {
+        // Kotak putih polos (tanpa logo)
+        if ($logo === 'blank' || $logo === 'none' || empty($logo)) {
+            return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48"><rect width="100%" height="100%" fill="white"/></svg>';
+        }
+
+        if ($logo === 'images/fr-logo.png') {
             return asset('images/fr-logo.png');
         }
 

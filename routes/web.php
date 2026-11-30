@@ -54,8 +54,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/pengaturan/web', [WebSettingController::class, 'index'])->name('pengaturan.web');
         Route::post('/pengaturan/web/app-name', [WebSettingController::class, 'updateAppName'])->name('pengaturan.web.app_name');
         Route::post('/pengaturan/web/logo', [WebSettingController::class, 'storeLogo'])->name('pengaturan.web.logo.store');
-        Route::post('/pengaturan/web/logo/{logo}/set-active', [WebSettingController::class, 'setActiveLogo'])->name('pengaturan.web.logo.set_active');
-        Route::delete('/pengaturan/web/logo/{logo}', [WebSettingController::class, 'destroyLogo'])->name('pengaturan.web.logo.destroy');
+        Route::post('/pengaturan/web/logo/remove', [WebSettingController::class, 'removeLogo'])->name('pengaturan.web.logo.remove');
         Route::post('/pengaturan/web/logo/reset-default', [WebSettingController::class, 'resetDefault'])->name('pengaturan.web.logo.reset_default');
     });
 

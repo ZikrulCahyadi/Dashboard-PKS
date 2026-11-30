@@ -17,10 +17,9 @@ class WebSettingController extends Controller
     {
         self::ensureColumnsExist();
         $appName = AppSetting::getAppName();
-        $activeLogo = WebLogo::where('is_active', true)->first();
-        $logos = WebLogo::orderBy('created_at', 'desc')->get();
+        $isLogoBlank = AppSetting::get('app_logo') === 'blank';
 
-        return view('pengaturan.web', compact('appName', 'activeLogo', 'logos'));
+        return view('pengaturan.web', compact('appName', 'isLogoBlank'));
     }
 
     public function updateAppName(Request $request)
@@ -68,7 +67,7 @@ class WebSettingController extends Controller
             }
             @copy($file->getRealPath(), $targetDir . DIRECTORY_SEPARATOR . $filename);
         } catch (\Throwable $e) {
-            // Read-only filesystem in serverless environments (e.g. AWS Lambda / Vercel)
+            // Read-only filesystem in serverless environments
         }
 
         self::ensureColumnsExist();
@@ -92,76 +91,25 @@ class WebSettingController extends Controller
         return redirect()->route('pengaturan.web')->with('success', 'Logo baru berhasil disimpan dan diterapkan.');
     }
 
-    public function setActiveLogo(WebLogo $logo)
+    public function removeLogo()
     {
         WebLogo::query()->update(['is_active' => false]);
-        $logo->update(['is_active' => true]);
+        AppSetting::set('app_logo', 'blank');
 
-        AppSetting::set('app_logo', $logo->file_path);
-
-        return redirect()->route('pengaturan.web')->with('success', 'Logo "' . $logo->judul . '" berhasil dijadikan logo aktif.');
-    }
-
-    public function destroyLogo(WebLogo $logo)
-    {
-        if ($logo->is_default) {
-            return redirect()->route('pengaturan.web')->with('error', 'Logo standar sistem tidak dapat dihapus.');
-        }
-
-        $wasActive = $logo->is_active;
-
-        // Delete physical file if exists and starts with uploads/
-        if (str_starts_with($logo->file_path, 'uploads/') && File::exists(public_path($logo->file_path))) {
-            try {
-                File::delete(public_path($logo->file_path));
-            } catch (\Throwable $e) {
-                // Ignore if filesystem is read-only
-            }
-        }
-
-        $logo->delete();
-
-        // If the deleted logo was active, fallback to default
-        if ($wasActive) {
-            $defaultLogo = WebLogo::where('is_default', true)->first();
-            if (!$defaultLogo) {
-                $defaultLogo = WebLogo::create([
-                    'judul' => 'Logo Standar',
-                    'file_path' => 'images/fr-logo.png',
-                    'is_active' => true,
-                    'is_default' => true,
-                ]);
-            } else {
-                $defaultLogo->update(['is_active' => true]);
-            }
-            AppSetting::set('app_logo', 'images/fr-logo.png');
-        }
-
-        return redirect()->route('pengaturan.web')->with('success', 'Logo berhasil dihapus dan sistem kembali ke logo standar.');
-    }
-
-    public function resetDefault()
-    {
-        WebLogo::query()->update(['is_active' => false]);
-        $defaultLogo = WebLogo::where('is_default', true)->first();
-
-        if (!$defaultLogo) {
-            $defaultLogo = WebLogo::create([
-                'judul' => 'Logo Standar',
-                'file_path' => 'images/fr-logo.png',
-                'is_active' => true,
-                'is_default' => true,
-            ]);
-        } else {
-            $defaultLogo->update(['is_active' => true]);
-        }
-        AppSetting::set('app_logo', 'images/fr-logo.png');
-
-        return redirect()->route('pengaturan.web')->with('success', 'Logo berhasil direset kembali ke logo standar sistem.');
+        return redirect()->route('pengaturan.web')->with('success', 'Logo berhasil dihapus dan diubah menjadi kotak putih polos.');
     }
 
     public function showActiveLogo()
     {
+        $currentSetting = AppSetting::get('app_logo');
+        if ($currentSetting === 'blank' || $currentSetting === 'none' || empty($currentSetting)) {
+            $whiteSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48"><rect width="100%" height="100%" fill="white"/></svg>';
+            return response($whiteSvg, 200, [
+                'Content-Type' => 'image/svg+xml',
+                'Cache-Control' => 'no-cache',
+            ]);
+        }
+
         $activeLogo = WebLogo::where('is_active', true)->first();
 
         if ($activeLogo && !empty($activeLogo->image_data)) {
@@ -175,26 +123,6 @@ class WebSettingController extends Controller
 
         if ($activeLogo && file_exists(public_path($activeLogo->file_path))) {
             return response()->file(public_path($activeLogo->file_path), [
-                'Cache-Control' => 'public, max-age=86400',
-            ]);
-        }
-
-        return redirect('/images/fr-logo.png');
-    }
-
-    public function showLogo(WebLogo $logo)
-    {
-        if (!empty($logo->image_data)) {
-            $binary = base64_decode($logo->image_data);
-            $mime = $logo->mime_type ?: 'image/png';
-            return response($binary, 200, [
-                'Content-Type' => $mime,
-                'Cache-Control' => 'public, max-age=86400',
-            ]);
-        }
-
-        if (file_exists(public_path($logo->file_path))) {
-            return response()->file(public_path($logo->file_path), [
                 'Cache-Control' => 'public, max-age=86400',
             ]);
         }
