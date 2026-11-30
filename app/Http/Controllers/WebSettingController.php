@@ -6,12 +6,16 @@ use App\Models\AppSetting;
 use App\Models\WebLogo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Str;
 
 class WebSettingController extends Controller
 {
     public function index()
     {
+        self::ensureColumnsExist();
         $appName = AppSetting::getAppName();
 
         return view('pengaturan.web', compact('appName'));
@@ -43,16 +47,29 @@ class WebSettingController extends Controller
         ]);
 
         $file = $request->file('logo_file');
-        $extension = $file->getClientOriginalExtension();
+        $extension = strtolower($file->getClientOriginalExtension() ?: 'png');
+        $mimeType = $file->getClientMimeType() ?: 'image/' . ($extension === 'svg' ? 'svg+xml' : $extension);
         $safeName = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
         $filename = 'logo_' . time() . '_' . ($safeName ?: 'custom') . '.' . $extension;
-
-        $targetDir = public_path('uploads/logos');
-        File::ensureDirectoryExists($targetDir);
-        $file->move($targetDir, $filename);
-
         $relativePath = 'uploads/logos/' . $filename;
-        $fileSize = File::exists(public_path($relativePath)) ? File::size(public_path($relativePath)) : null;
+        $fileSize = $file->getSize();
+
+        // Encode image for persistent database storage (works seamlessly on read-only serverless runtimes)
+        $fileContents = file_get_contents($file->getRealPath());
+        $base64Data = base64_encode($fileContents);
+
+        // Best effort: write to local disk if public folder is writable
+        try {
+            $targetDir = public_path('uploads/logos');
+            if (!File::isDirectory($targetDir)) {
+                @File::makeDirectory($targetDir, 0755, true, true);
+            }
+            @copy($file->getRealPath(), $targetDir . DIRECTORY_SEPARATOR . $filename);
+        } catch (\Throwable $e) {
+            // Read-only filesystem in serverless environments (e.g. AWS Lambda / Vercel)
+        }
+
+        self::ensureColumnsExist();
 
         WebLogo::query()->update(['is_active' => false]);
 
@@ -64,6 +81,8 @@ class WebSettingController extends Controller
             'is_active' => true,
             'is_default' => false,
             'file_size' => $fileSize,
+            'image_data' => $base64Data,
+            'mime_type' => $mimeType,
         ]);
 
         AppSetting::set('app_logo', $relativePath);
@@ -91,7 +110,11 @@ class WebSettingController extends Controller
 
         // Delete physical file if exists and starts with uploads/
         if (str_starts_with($logo->file_path, 'uploads/') && File::exists(public_path($logo->file_path))) {
-            File::delete(public_path($logo->file_path));
+            try {
+                File::delete(public_path($logo->file_path));
+            } catch (\Throwable $e) {
+                // Ignore if filesystem is read-only
+            }
         }
 
         $logo->delete();
@@ -124,5 +147,80 @@ class WebSettingController extends Controller
 
         return redirect()->route('pengaturan.web')->with('success', 'Logo berhasil direset kembali ke logo standar sistem.');
     }
-}
 
+    public function showActiveLogo()
+    {
+        $activeLogo = WebLogo::where('is_active', true)->first();
+
+        if ($activeLogo && !empty($activeLogo->image_data)) {
+            $binary = base64_decode($activeLogo->image_data);
+            $mime = $activeLogo->mime_type ?: 'image/png';
+            return response($binary, 200, [
+                'Content-Type' => $mime,
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
+
+        if ($activeLogo && file_exists(public_path($activeLogo->file_path))) {
+            return response()->file(public_path($activeLogo->file_path), [
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
+
+        $defaultPath = public_path('images/fr-logo.png');
+        if (file_exists($defaultPath)) {
+            return response()->file($defaultPath, [
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
+
+        abort(404);
+    }
+
+    public function showLogo(WebLogo $logo)
+    {
+        if (!empty($logo->image_data)) {
+            $binary = base64_decode($logo->image_data);
+            $mime = $logo->mime_type ?: 'image/png';
+            return response($binary, 200, [
+                'Content-Type' => $mime,
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
+
+        if (file_exists(public_path($logo->file_path))) {
+            return response()->file(public_path($logo->file_path), [
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
+
+        $defaultPath = public_path('images/fr-logo.png');
+        if (file_exists($defaultPath)) {
+            return response()->file($defaultPath, [
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
+
+        abort(404);
+    }
+
+    public static function ensureColumnsExist(): void
+    {
+        try {
+            if (Schema::hasTable('web_logos')) {
+                if (!Schema::hasColumn('web_logos', 'image_data')) {
+                    Schema::table('web_logos', function (Blueprint $table) {
+                        $table->longText('image_data')->nullable();
+                    });
+                }
+                if (!Schema::hasColumn('web_logos', 'mime_type')) {
+                    Schema::table('web_logos', function (Blueprint $table) {
+                        $table->string('mime_type', 100)->nullable();
+                    });
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('ensureColumnsExist error: ' . $e->getMessage());
+        }
+    }
+}

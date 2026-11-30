@@ -64,4 +64,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Public Logo Display Routes
+Route::get('/web-logo/active', [WebSettingController::class, 'showActiveLogo'])->name('web.logo.active');
+Route::get('/web-logo/{logo}', [WebSettingController::class, 'showLogo'])->name('web.logo.show');
+
 require __DIR__.'/auth.php';

@@ -12,6 +12,8 @@ class WebLogo extends Model
         'is_active',
         'is_default',
         'file_size',
+        'image_data',
+        'mime_type',
     ];
 
     protected $casts = [
@@ -24,6 +26,11 @@ class WebLogo extends Model
         if (str_starts_with($this->file_path, 'http://') || str_starts_with($this->file_path, 'https://')) {
             return $this->file_path;
         }
+
+        if (!empty($this->image_data) || !file_exists(public_path($this->file_path))) {
+            return route('web.logo.show', $this->id);
+        }
+
         return asset($this->file_path);
     }
 
@@ -36,4 +43,3 @@ class WebLogo extends Model
         return number_format($this->file_size / 1024, 1) . ' KB';
     }
 }
-

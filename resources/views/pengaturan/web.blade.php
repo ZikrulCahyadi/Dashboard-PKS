@@ -106,6 +106,22 @@
                         <span class="text-[11px] font-medium text-gray-400">PNG, JPG, WEBP, SVG (Maks 2MB)</span>
                     </div>
 
+                    <!-- Preview Logo Aktif Saat Ini -->
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="h-12 w-20 bg-white border border-gray-200 rounded-lg p-1 flex items-center justify-center shrink-0 shadow-2xs">
+                                <img src="{{ \App\Models\AppSetting::getLogoUrl() }}" alt="Current Logo" class="max-h-full max-w-full object-contain" />
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-gray-800">Logo Saat Ini Aktif</p>
+                                <p class="text-[11px] text-gray-500">Tampil pada header aplikasi, login, dan sidebar.</p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
+                        </span>
+                    </div>
+
                     <form action="{{ route('pengaturan.web.logo.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                         @csrf
 

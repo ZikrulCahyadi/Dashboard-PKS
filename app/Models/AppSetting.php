@@ -26,10 +26,21 @@ class AppSetting extends Model
     public static function getLogoUrl(): string
     {
         $logo = static::get('app_logo', 'images/fr-logo.png');
-        if (str_starts_with($logo, 'http://') || str_starts_with($logo, 'https://')) {
+
+        if (empty($logo) || $logo === 'images/fr-logo.png') {
+            return asset('images/fr-logo.png');
+        }
+
+        if (str_starts_with($logo, 'http://') || str_starts_with($logo, 'https://') || str_starts_with($logo, 'data:')) {
             return $logo;
         }
-        return asset($logo);
+
+        if (file_exists(public_path($logo))) {
+            return asset($logo);
+        }
+
+        $v = substr(md5($logo), 0, 8);
+        return route('web.logo.active', ['v' => $v]);
     }
 
     public static function getAppName(): string
@@ -37,4 +48,3 @@ class AppSetting extends Model
         return static::get('app_name', config('app.name', 'Mill Performance'));
     }
 }
-
